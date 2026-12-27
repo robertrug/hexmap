@@ -45,6 +45,7 @@ import "@robertrug/hexmap/styles.css";
 import {applyChanges, createMap, readMap, validateChanges} from "@robertrug/hexmap/core";
 ```
 
+- **`markerChoices`** are the locations and travelers that the app already knows. Players can also add locations that exist only on the map.
 - **Markers** have an ID, a hex, a type, a label, an icon or color, and an optional `ref`. The app uses `ref` to find its own location or character. The package never reads it.
 - **The app keeps the map.** It gets changes through `onChange`, applies them with `applyChanges` and saves them.
 - **The saved format has a version number**, so that older maps can still be opened after an update. `readMap` checks a saved map.
@@ -95,6 +96,7 @@ Dependabot opens pull requests for updates every week.
 
 ## Rules
 
+- All terrain symbols and icons are drawn for this package. If one ever comes from somewhere else, note its source and licence in `src/react/icons.tsx`.
 - `react` and `react-dom` are peer dependencies. Every other runtime dependency needs a good reason.
 - Colors come from CSS variables, so that the map fits the app and works in dark mode. The app doesn't need Tailwind.
 - [daviddechaux/Kingmaker](https://github.com/daviddechaux/Kingmaker) is inspiration only. It has no licence, and its map and icons come from other authors. Don't copy code, icons or pictures. Its terrain is one fixed picture, which is exactly what this package does differently.

@@ -9,8 +9,13 @@ import {LOCATION_SYMBOLS, ToolIcon} from "./icons.tsx";
 import {CoastLayer, HEX_PATH, JourneyLayer, MarkerLayer, NumberLayer, RiverLayer, TerrainLayer, TerrainSymbol, TravelerIcon} from "./layers.tsx";
 import type {HexMapTexts, Tool} from "./texts.ts";
 
-/** A character, or the whole group, that players can put on the map. */
-export type MarkerChoice = { readonly id: string; readonly type: "player" | "group"; readonly label: string; readonly color: string; readonly ref?: string };
+/** A traveler or location of the app that players can put on the map. */
+export type MarkerChoice = { readonly id: string; readonly label: string; readonly ref?: string } & (
+    | { readonly type: "player" | "group"; readonly color: string }
+    | { readonly type: "location"; readonly icon: LocationIcon }
+);
+type TravelerChoice = Extract<MarkerChoice, { color: string }>;
+type LocationChoice = Extract<MarkerChoice, { icon: LocationIcon }>;
 
 export type HexMapProps = {
     readonly map: HexMapData;
@@ -30,6 +35,8 @@ type Gesture =
     | { readonly kind: "pinch"; readonly anchor: Point; readonly distance: number; readonly view: View };
 
 const TOOLS: readonly Tool[] = ["select", "terrain", "river", "location", "player", "eraser"];
+/** Fewer locations than this are found faster by looking. */
+const SEARCH_FROM = 6;
 /** Below this many pixels per hex radius, fingers no longer hit a hex. */
 const SMALLEST_START_SCALE = 14;
 
@@ -47,7 +54,12 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
     const [terrain, setTerrain] = useState<Terrain>("forest");
     const [icon, setIcon] = useState<LocationIcon>("village");
     const [name, setName] = useState("");
-    const [choiceId, setChoiceId] = useState(markerChoices[0]?.id);
+    const travelers = markerChoices.filter((choice): choice is TravelerChoice => choice.type !== "location");
+    const locations = markerChoices.filter((choice): choice is LocationChoice => choice.type === "location");
+    const [travelerId, setTravelerId] = useState(travelers[0]?.id);
+    /** Null for a new location that only exists on the map. */
+    const [locationId, setLocationId] = useState<string | null>(null);
+    const [search, setSearch] = useState("");
     const [cursor, setCursor] = useState<HexId>(() => hexId(Math.ceil(map.columns / 2), Math.ceil(map.rows / 2)));
     const [focused, setFocused] = useState(false);
     const [selected, setSelected] = useState<HexId | null>(null);
@@ -60,6 +72,7 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
     const [redo, setRedo] = useState<Change[][]>([]);
     const helpId = useId();
     const nameId = useId();
+    const searchId = useId();
 
     const svg = useRef<SVGSVGElement>(null);
     const viewNow = useRef(view);
@@ -221,14 +234,20 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
             if (eraserLevel.current === "terrain") draw([{type: "terrain", hex, terrain: null}]);
         }
         if (activeTool === "location" && !from) {
-            if (!markersOn(hex).some(({type}) => type === "location")) {
+            const choice = locations.find(({id}) => id === locationId);
+            if (markersOn(hex).some(({type}) => type === "location")) {
+                // One location for each hex. Show the one that is there.
+            } else if (choice) {
+                const known = mapNow.current.markers.find(({id}) => id === choice.id);
+                draw([{type: "marker", marker: known ? {...known, hex} : {...choice, hex}}]);
+            } else {
                 draw([{type: "marker", marker: {id: crypto.randomUUID(), type: "location", hex, icon, label: name.trim() || texts.icons[icon]}}]);
                 setName("");
             }
             setSelected(hex);
         }
         if (activeTool === "player" && !from) {
-            const choice = markerChoices.find(({id}) => id === choiceId);
+            const choice = travelers.find(({id}) => id === travelerId);
             if (!choice) return;
             const known = mapNow.current.markers.some(({id}) => id === choice.id);
             draw([known ? {type: "move", id: choice.id, hex} : {type: "marker", marker: {...choice, hex, journey: []}}]);
@@ -368,6 +387,8 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
         ...map.markers.filter((marker) => marker.hex === hex).map(({label}) => label),
     ].join(", ");
     const markers = useMemo(() => dragged ? map.markers.map((marker) => marker.id === dragged.id ? {...marker, hex: dragged.hex} : marker) : map.markers, [map.markers, dragged]);
+    const wanted = search.trim().toLocaleLowerCase();
+    const found = locations.filter(({label}) => label.toLocaleLowerCase().includes(wanted));
     const carriedMarker = map.markers.find(({id}) => id === carried);
     const chosen = selected && isOnMap(map, selected) ? selected : null;
     const cursorAt = hexCenter(isOnMap(map, cursor) ? cursor : "1,1");
@@ -445,7 +466,7 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
         </div>
         {editing ? <div className="hexmap-panel hexmap-toolbar">
             <div className="hexmap-tools">
-                {TOOLS.filter((name) => name !== "player" || markerChoices.length).map((name) => <button
+                {TOOLS.filter((name) => name !== "player" || travelers.length).map((name) => <button
                     aria-pressed={tool === name} className="hexmap-tool" key={name} onClick={() => {
                     setTool(name);
                     setRiverStart(null);
@@ -459,7 +480,21 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
                         <svg aria-hidden="true" className={`hexmap-${kind}`} viewBox="-1 -1.05 2 2.1"><path className="hexmap-ground" d={HEX_PATH}/><TerrainSymbol terrain={kind}/></svg>
                         <span>{texts.terrain[kind]}</span></button>)}
                 </div> : null}
-                {tool === "location" ? <>
+                {tool === "location" && locations.length ? <>
+                    {locations.length >= SEARCH_FROM ? <label className="hexmap-field" htmlFor={searchId}>{texts.searchLocations}
+                        <input autoComplete="off" id={searchId} onChange={(event) => setSearch(event.target.value)} type="search" value={search}/></label> : null}
+                    <div aria-label={texts.offeredLocations} className="hexmap-swatches hexmap-choices hexmap-locations" role="group">
+                        <button aria-pressed={locationId === null} className="hexmap-swatch" onClick={() => setLocationId(null)} type="button"><ToolIcon name="in"/><span>{texts.newLocation}</span></button>
+                        {found.map((choice) => {
+                            const at = map.markers.find(({id}) => id === choice.id)?.hex;
+                            return <button aria-pressed={locationId === choice.id} className="hexmap-swatch" key={choice.id} onClick={() => setLocationId(choice.id)} type="button">
+                                <svg aria-hidden="true" viewBox="-.65 -.65 1.3 1.3"><path className="hexmap-location-symbol" d={LOCATION_SYMBOLS[choice.icon]}/></svg>
+                                <span>{choice.label}</span>{at ? <span className="hexmap-at">{at}</span> : null}</button>;
+                        })}
+                    </div>
+                    {found.length ? null : <p className="hexmap-help">{texts.noLocationFound}</p>}
+                </> : null}
+                {tool === "location" && !locations.some(({id}) => id === locationId) ? <>
                     <label className="hexmap-field" htmlFor={nameId}>{texts.name}
                         <input autoComplete="off" id={nameId} maxLength={LIMITS.label} onChange={(event) => setName(event.target.value)} placeholder={texts.icons[icon]} value={name}/></label>
                     <div aria-label={texts.tools.location} className="hexmap-swatches" role="group">
@@ -469,7 +504,7 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
                     </div>
                 </> : null}
                 {tool === "player" ? <div aria-label={texts.tools.player} className="hexmap-swatches hexmap-choices" role="group">
-                    {markerChoices.map((choice) => <button aria-pressed={choiceId === choice.id} className="hexmap-swatch" key={choice.id} onClick={() => setChoiceId(choice.id)} type="button">
+                    {travelers.map((choice) => <button aria-pressed={travelerId === choice.id} className="hexmap-swatch" key={choice.id} onClick={() => setTravelerId(choice.id)} type="button">
                         <svg aria-hidden="true" viewBox="-.75 -.75 1.5 1.5"><TravelerIcon marker={choice}/></svg>
                         <span>{choice.label}</span></button>)}
                 </div> : null}
