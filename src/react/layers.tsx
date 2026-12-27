@@ -1,6 +1,6 @@
-import {Fragment, memo, useMemo} from "react";
+import {Fragment, memo} from "react";
 import {
-    allHexes, HEX_CORNERS, hexCenter, type HexId, isOnMap, type Marker, neighbors, parseHex, type Point, type Terrain, type TravelerMarker,
+    allHexes, HEX_CORNERS, hexCenter, hexId, type HexId, isOnMap, type Marker, neighbors, parseHex, type Point, type Terrain, type TravelerMarker,
 } from "../core/index.ts";
 import {LOCATION_SYMBOLS, TERRAIN_SYMBOLS} from "./icons.tsx";
 
@@ -23,17 +23,40 @@ export function TerrainSymbol({terrain}: { readonly terrain: Terrain }) {
     return <>{fill ? <path className="hexmap-symbol-fill" d={fill}/> : null}{line ? <path className="hexmap-symbol-line" d={line}/> : null}</>;
 }
 
-const Hex = memo(function Hex({id, terrain}: { readonly id: HexId; readonly terrain: Terrain | undefined }) {
+/** The symbol of one hex. The ground below it belongs to the row. */
+const Hex = memo(function Hex({id, terrain}: { readonly id: HexId; readonly terrain: Terrain }) {
     const {x, y} = hexCenter(id);
-    return <g className={`hexmap-hex hexmap-${terrain ?? "unexplored"}`} transform={`translate(${n(x)} ${n(y)})`}>
-        <path className="hexmap-ground" d={HEX_PATH}/>
-        {terrain ? <g transform={isMirrored(id) ? "scale(-1 1)" : undefined}><TerrainSymbol terrain={terrain}/></g> : null}
+    return <g className={`hexmap-hex hexmap-${terrain}`} transform={`translate(${n(x)} ${n(y)})${isMirrored(id) ? " scale(-1 1)" : ""}`}><TerrainSymbol terrain={terrain}/></g>;
+});
+
+const groundAt = (id: HexId) => {
+    const {x, y} = hexCenter(id);
+    return `M${HEX_CORNERS.map((corner) => at({x: x + corner.x, y: y + corner.y})).join("L")}Z`;
+};
+
+/**
+ * One row, with a single shape for all hexes of the same terrain. A map has thousands of hexes, and
+ * the browser walks through every element for each change. `kinds` is one string, so that only
+ * the rows that changed are drawn again.
+ */
+const Row = memo(function Row({kinds, row}: { readonly kinds: string; readonly row: number }) {
+    const terrains = kinds.split(",") as (Terrain | "")[];
+    const grounds = new Map<string, string>();
+    terrains.forEach((terrain, index) => {
+        const kind = terrain || "unexplored";
+        grounds.set(kind, (grounds.get(kind) ?? "") + groundAt(hexId(index + 1, row)));
+    });
+    return <g>
+        {[...grounds].map(([kind, path]) => <g className={`hexmap-${kind}`} key={kind}><path className="hexmap-ground" d={path}/></g>)}
+        {terrains.map((terrain, index) => terrain ? <Hex id={hexId(index + 1, row)} key={index} terrain={terrain}/> : null)}
     </g>;
 });
 
 export const TerrainLayer = memo(function TerrainLayer({columns, rows, terrain}: Size & { readonly terrain: Terrains }) {
-    const hexes = useMemo(() => allHexes({columns, rows}), [columns, rows]);
-    return <g>{hexes.map((id) => <Hex id={id} key={id} terrain={terrain[id]}/>)}</g>;
+    return <g>{Array.from({length: rows}, (_, index) => {
+        const row = index + 1;
+        return <Row key={row} kinds={Array.from({length: columns}, (_, column) => terrain[hexId(column + 1, row)] ?? "").join(",")} row={row}/>;
+    })}</g>;
 });
 
 export const CoastLayer = memo(function CoastLayer({columns, rows, terrain}: Size & { readonly terrain: Terrains }) {

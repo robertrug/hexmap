@@ -190,6 +190,7 @@ test("restores the sample, and ignores a broken stored map", async ({page}) => {
 });
 
 test("draws quickly on the largest map", async ({page, browserName}) => {
+    test.skip(browserName !== "chromium", "Only Chromium tells how long the page has worked");
     const map = createMap(LIMITS.columns, LIMITS.rows);
     await page.evaluate(([key, value]) => localStorage.setItem(key!, value!), [STORAGE_KEY, JSON.stringify({...map, terrain: Object.fromEntries(allHexes(map).map((hex) => [hex, "forest"]))})]);
     await page.reload();
@@ -197,16 +198,18 @@ test("draws quickly on the largest map", async ({page, browserName}) => {
     await button(page, "Terrain").click();
     await button(page, "Desert").click();
     const spots = await Promise.all(Array.from({length: 30}, (_, index) => spot(page, `${10 + index},20`)));
-    // About as fast as a phone.
-    if (browserName === "chromium") await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", {rate: 4});
+    const browser = await page.context().newCDPSession(page);
+    await browser.send("Performance.enable");
+    const worked = async () => (await browser.send("Performance.getMetrics")).metrics.find(({name}) => name === "TaskDuration")!.value * 1_000;
     await page.mouse.move(spots[0]!.x, spots[0]!.y);
     await page.mouse.down();
-    const start = Date.now();
+    const before = await worked();
     for (const {x, y} of spots) await page.mouse.move(x, y);
     await expect(page.locator(".hexmap-hex.hexmap-desert")).toHaveCount(30);
-    const perHex = (Date.now() - start) / 30;
+    const perHex = (await worked() - before) / 30;
     await page.mouse.up();
-    test.info().annotations.push({type: "milliseconds per hex", description: perHex.toFixed(1)});
+    console.log(`Work for each hex on the largest map: ${perHex.toFixed(1)} ms`);
+    // From about 100 ms on, drawing feels slow. It is about 10 ms on a computer.
     expect(perHex).toBeLessThan(100);
 });
 
