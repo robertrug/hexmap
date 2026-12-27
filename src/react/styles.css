@@ -1,0 +1,175 @@
+/* Every color is a variable, so that the app can replace it. */
+.hexmap {
+    --hexmap-ink: #1c2c3a;
+    --hexmap-paper: #f3f6f5;
+    --hexmap-panel: #fbfcfc;
+    --hexmap-line: #b9c6cb;
+    --hexmap-quiet: #526570;
+    --hexmap-table: #c9d5d9;
+    --hexmap-accent: #a3214a;
+    --hexmap-accent-text: #ffffff;
+    --hexmap-unexplored: #dfe6e7;
+    --hexmap-plains: #ccd99a;
+    --hexmap-forest: #8fb57c;
+    --hexmap-hills: #d8c27c;
+    --hexmap-mountains: #b9b3ac;
+    --hexmap-swamp: #a3b89c;
+    --hexmap-desert: #efdca6;
+    --hexmap-lake: #93c9dc;
+    --hexmap-sea: #5b9dbb;
+    --hexmap-river: #3b86ab;
+    --hexmap-grid: rgb(28 44 58 / 0.17);
+
+    width: 100%;
+    height: 100%;
+    min-height: 22rem;
+    container-type: inline-size;
+    background: var(--hexmap-table);
+    color: var(--hexmap-ink);
+    font-size: 1rem;
+    font-variant-numeric: lining-nums;
+    line-height: 1.35;
+}
+
+@media (prefers-color-scheme: dark) {
+    .hexmap {
+        --hexmap-ink: #e4ecee;
+        --hexmap-paper: #1b2831;
+        --hexmap-panel: #1f2d37;
+        --hexmap-line: #43555f;
+        --hexmap-quiet: #a6b7be;
+        --hexmap-table: #14202a;
+        --hexmap-accent: #ff8fab;
+        --hexmap-accent-text: #2b0a16;
+        --hexmap-unexplored: #22313b;
+        --hexmap-plains: #55643a;
+        --hexmap-forest: #2f5540;
+        --hexmap-hills: #75622f;
+        --hexmap-mountains: #5d5c60;
+        --hexmap-swamp: #455a4c;
+        --hexmap-desert: #8a7644;
+        --hexmap-lake: #2f7590;
+        --hexmap-sea: #1d4d6b;
+        --hexmap-river: #5fb4d6;
+        --hexmap-grid: rgb(228 236 238 / 0.13);
+    }
+}
+
+.hexmap *, .hexmap *::before, .hexmap *::after { box-sizing: border-box; }
+
+.hexmap-frame { position: relative; display: flex; width: 100%; height: 100%; overflow: hidden; }
+.hexmap-area { position: relative; flex: 1; min-width: 0; min-height: 0; }
+
+.hexmap-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+}
+.hexmap:not([data-tool="select"]) .hexmap-canvas { cursor: crosshair; }
+
+/* Map */
+.hexmap-ground { fill: var(--hexmap-unexplored); stroke: var(--hexmap-grid); stroke-width: 0.035; }
+.hexmap-plains .hexmap-ground { fill: var(--hexmap-plains); }
+.hexmap-forest .hexmap-ground { fill: var(--hexmap-forest); }
+.hexmap-hills .hexmap-ground { fill: var(--hexmap-hills); }
+.hexmap-mountains .hexmap-ground { fill: var(--hexmap-mountains); }
+.hexmap-swamp .hexmap-ground { fill: var(--hexmap-swamp); }
+.hexmap-desert .hexmap-ground { fill: var(--hexmap-desert); }
+.hexmap-lake .hexmap-ground { fill: var(--hexmap-lake); }
+.hexmap-sea .hexmap-ground { fill: var(--hexmap-sea); }
+.hexmap-symbol-fill { fill: var(--hexmap-ink); opacity: 0.62; }
+.hexmap-symbol-line { fill: none; stroke: var(--hexmap-ink); stroke-width: 0.06; stroke-linecap: round; stroke-linejoin: round; opacity: 0.62; }
+.hexmap-plains .hexmap-symbol-line, .hexmap-sea .hexmap-symbol-line, .hexmap-lake .hexmap-symbol-line { opacity: 0.34; }
+.hexmap-coast { fill: none; stroke: var(--hexmap-ink); stroke-width: 0.1; stroke-linecap: round; opacity: 0.8; }
+.hexmap-river, .hexmap-river-bank { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hexmap-river { stroke: var(--hexmap-river); stroke-width: 0.2; }
+.hexmap-river-bank { stroke: var(--hexmap-paper); stroke-width: 0.34; opacity: 0.55; }
+.hexmap-journey, .hexmap-journey-halo { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.001 0.42; }
+.hexmap-journey { stroke-width: 0.2; }
+.hexmap-journey-halo { stroke: #ffffff; stroke-width: 0.33; }
+.hexmap-selected { fill: none; stroke: var(--hexmap-accent); stroke-width: 0.14; stroke-linejoin: round; }
+.hexmap-cursor { fill: none; stroke: var(--hexmap-ink); stroke-width: 0.16; stroke-linejoin: round; paint-order: stroke; }
+.hexmap-location { fill: var(--hexmap-panel); stroke: var(--hexmap-ink); stroke-width: 0.07; }
+.hexmap-location-symbol { fill: var(--hexmap-ink); fill-rule: evenodd; }
+.hexmap-traveler { stroke: #ffffff; stroke-width: 0.1; }
+.hexmap-canvas text { text-anchor: middle; pointer-events: none; }
+.hexmap-initials { font-size: 0.5px; font-weight: 700; text-anchor: middle; }
+.hexmap-more { fill: var(--hexmap-ink); }
+.hexmap-label { fill: var(--hexmap-ink); stroke: var(--hexmap-paper); stroke-width: 0.17; stroke-linejoin: round; paint-order: stroke; font-size: 0.66px; font-weight: 700; }
+.hexmap-numbers text { fill: var(--hexmap-ink); font-size: 0.26px; opacity: 0.8; }
+
+/* Controls */
+.hexmap-panel { background: var(--hexmap-panel); border: 1px solid var(--hexmap-line); border-radius: 0.375rem; }
+.hexmap button, .hexmap input { font: inherit; color: inherit; }
+.hexmap button { min-height: 2.5rem; border: 0; border-radius: 0.25rem; background: none; cursor: pointer; }
+.hexmap button:hover:not(:disabled, [aria-pressed="true"]) { background: color-mix(in srgb, var(--hexmap-ink) 9%, transparent); }
+.hexmap button:disabled { opacity: 0.4; cursor: default; }
+.hexmap button[aria-pressed="true"] { background: var(--hexmap-ink); color: var(--hexmap-panel); }
+.hexmap :is(button, input, summary):focus-visible { outline: 3px solid var(--hexmap-accent); outline-offset: 1px; }
+.hexmap-tool-icon { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Beside the map, so that it hides nothing. */
+.hexmap-toolbar { order: -1; flex: none; width: 16rem; overflow: auto; border-width: 0 1px 0 0; border-radius: 0; }
+.hexmap-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; padding: 0.375rem; }
+.hexmap-tool { display: grid; justify-items: center; gap: 0.125rem; padding: 0.4rem 0.125rem; font-size: 0.875rem !important; }
+.hexmap-options { padding: 0.625rem 0.75rem 0.75rem; border-top: 1px solid var(--hexmap-line); }
+.hexmap-help { margin: 0; color: var(--hexmap-quiet); font-size: 0.9375rem; text-wrap: pretty; }
+.hexmap-swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 0.125rem; margin: 0.625rem -0.375rem 0; }
+.hexmap-choices { grid-template-columns: 1fr; }
+.hexmap-swatch { display: flex; align-items: center; gap: 0.5rem; padding: 0.125rem 0.375rem; text-align: left; font-size: 0.9375rem !important; }
+.hexmap-swatch svg { width: 1.75rem; height: 1.85rem; flex: none; }
+/* Symbols keep their colors on the dark background of the chosen button. */
+.hexmap-swatch[aria-pressed="true"] .hexmap-location-symbol { fill: var(--hexmap-panel); }
+.hexmap-field { display: grid; gap: 0.2rem; margin-top: 0.625rem; font-size: 0.9375rem; }
+.hexmap-field input { width: 100%; min-height: 2.5rem; padding: 0 0.6rem; border: 1px solid var(--hexmap-quiet); border-radius: 0.25rem; background: var(--hexmap-paper); }
+.hexmap-field input::placeholder { color: var(--hexmap-quiet); opacity: 1; }
+.hexmap-history { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.375rem; border-top: 1px solid var(--hexmap-line); }
+.hexmap-history button { display: flex; align-items: center; justify-content: center; gap: 0.375rem; font-size: 0.9375rem; }
+
+.hexmap-side { position: absolute; top: 0.75rem; right: 0.75rem; display: grid; justify-items: end; gap: 0.5rem; width: 17rem; max-height: calc(100% - 1.5rem); pointer-events: none; }
+.hexmap-side > * { pointer-events: auto; }
+.hexmap-view { display: flex; flex-wrap: wrap; align-items: center; padding: 0.25rem; }
+.hexmap-view button { display: grid; place-items: center; width: 2.5rem; }
+.hexmap-view label { display: flex; align-items: center; gap: 0.375rem; min-height: 2.5rem; padding: 0 0.5rem; font-size: 0.9375rem; cursor: pointer; }
+.hexmap-view input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--hexmap-accent); }
+.hexmap-notice { width: 100%; margin: 0; padding: 0.75rem; }
+.hexmap-details, .hexmap-list { width: 100%; overflow: auto; }
+.hexmap-details header { display: grid; grid-template-columns: 1fr auto; padding: 0.5rem 0.375rem 0.625rem 0.75rem; }
+.hexmap-details h2 { margin: 0.375rem 0 0; font-size: 1.1875rem; line-height: 1.2; }
+.hexmap-details header p { grid-row: 2; margin: 0; color: var(--hexmap-quiet); }
+.hexmap-details header button { display: grid; place-items: center; width: 2.5rem; }
+.hexmap-marker { padding: 0.625rem 0.75rem; border-top: 1px solid var(--hexmap-line); }
+.hexmap-marker h3 { margin: 0; font-size: 1rem; }
+.hexmap-marker .hexmap-field { margin: 0; }
+.hexmap-marker > p { margin: 0.125rem 0 0; color: var(--hexmap-quiet); }
+.hexmap-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.375rem -0.5rem 0; }
+.hexmap-actions button { padding: 0 0.5rem; text-decoration: underline; text-underline-offset: 0.2em; }
+.hexmap-list summary { min-height: 2.5rem; padding: 0.5rem 0.75rem; cursor: pointer; }
+.hexmap-list ul { margin: 0; padding: 0 0.25rem 0.25rem; list-style: none; }
+.hexmap-list button { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; width: 100%; padding: 0 0.5rem; text-align: left; }
+.hexmap-list button span:last-child { color: var(--hexmap-quiet); }
+.hexmap-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* On a phone the tools move to the bottom, where the thumb is, and the map keeps most of the screen. */
+@container (max-width: 46rem) {
+    .hexmap-frame { flex-direction: column; }
+    .hexmap-toolbar { order: 0; width: auto; max-height: 50%; border-width: 1px 0 0; }
+    .hexmap-tools { grid-template-columns: repeat(6, 1fr); gap: 0; padding: 0.25rem; }
+    .hexmap-tool { font-size: 0.75rem !important; }
+    .hexmap-options { padding: 0.375rem 0.75rem; }
+    .hexmap-help { font-size: 0.875rem; }
+    .hexmap-swatches { display: flex; overflow-x: auto; margin-top: 0.25rem; }
+    .hexmap-swatch { flex: none; }
+    .hexmap-field { grid-template-columns: auto 1fr; align-items: center; margin-top: 0.25rem; }
+    .hexmap-history { border: 0; padding: 0 0.25rem 0.25rem; }
+    .hexmap-side { top: 0.5rem; right: 0.5rem; width: auto; max-width: 15rem; }
+    .hexmap-view { max-width: 8.25rem; }
+    .hexmap-view label { min-height: 2.25rem; }
+    .hexmap-details { width: 15rem; }
+    .hexmap-list { width: auto; }
+}

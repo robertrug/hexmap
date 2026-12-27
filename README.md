@@ -4,7 +4,9 @@ A generic, editable [hex map](https://en.wikipedia.org/wiki/Hex_map) for React a
 
 **Everything on the map can be edited by the players, including the terrain.** A new map is blank. There is no built-in region, no fixed background picture, and nothing that belongs to one game or campaign.
 
-**Status:** planned, no code yet. See the [issues](https://github.com/robertrug/hexmap/issues).
+**Try it:** [robertrug.github.io/hexmap](https://robertrug.github.io/hexmap/). The sample is public, this repository is private.
+
+**Status:** the map, all tools and the sample work. The package isn't published yet. See the [issues](https://github.com/robertrug/hexmap/issues).
 
 The first app to use it is [pen-and-paper](https://github.com/robertrug/pen-and-paper/issues/109).
 
@@ -20,9 +22,9 @@ The first app to use it is [pen-and-paper](https://github.com/robertrug/pen-and-
 
 The package knows nothing about campaigns, accounts or databases, and it makes no network requests.
 
-## Planned interface
+## Interface
 
-Names can still change while building.
+Names can still change until the first version is published.
 
 ```tsx
 import {HexMap} from "@robertrug/hexmap";
@@ -40,12 +42,24 @@ import "@robertrug/hexmap/styles.css";
 
 ```ts
 // No React and no browser needed, so that a server can use it too.
-import {applyChanges, createMap, validateChanges} from "@robertrug/hexmap/core";
+import {applyChanges, createMap, readMap, validateChanges} from "@robertrug/hexmap/core";
 ```
 
 - **Markers** have an ID, a hex, a type, a label, an icon or color, and an optional `ref`. The app uses `ref` to find its own location or character. The package never reads it.
 - **The app keeps the map.** It gets changes through `onChange`, applies them with `applyChanges` and saves them.
-- **The saved format has a version number**, so that older maps can still be opened after an update.
+- **The saved format has a version number**, so that older maps can still be opened after an update. `readMap` checks a saved map.
+- **AI agents** will edit the same map through their own entry with short commands. See the [plan](docs/agent-interface.md).
+
+## Develop
+
+| Command | What it does |
+| --- | --- |
+| `pnpm install` | Install everything |
+| `pnpm dev` | Open the sample at `http://localhost:3000` |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test` | Check the code |
+| `PAGES_BASE_PATH=/hexmap pnpm build:demo`, then `pnpm test:browser` | Browser tests with the exported sample |
+
+Every push to `main` runs all checks and then publishes the sample on GitHub Pages.
 
 ## Rules
 
