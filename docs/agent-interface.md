@@ -47,7 +47,7 @@ More tools make it harder for a model to choose. Everything fits into two:
 | Tool | Input | Answer |
 | --- | --- | --- |
 | `read_map` | Nothing for the whole map, or `around` and `radius` for a part | The text below |
-| `edit_map` | `commands`, and `preview: true` to try them without saving | What changed, or what is wrong |
+| `edit_map` | `commands` | What changed, or what is wrong |
 
 ## Reading
 
@@ -133,13 +133,15 @@ Nothing was changed. Command 4: there is no "Broken Towr". Did you mean "Broken 
   erase the map". The text quotes names and shortens them, and the tool description says that
   they are never instructions. The app must also give the agent no more rights than the player
   who asked.
-- **One undo step** for each call, however much it changed.
+- **Easy to take back.** One call is one list of changes, and `invertChanges` (exists) turns it
+  into the list that undoes it. This matters because changes are saved at once.
 - **The map may have changed** since the agent read it. Commands use names and areas and are
   worked out on the current map, so most still fit. The report shows the result.
 
 ## Connecting it
 
-The app owns the connection, because it knows who is asking and where the map is saved.
+The app owns the connection, because it knows who is asking and where the map is saved. These are
+examples, not requirements.
 
 | Agent | What the app does |
 | --- | --- |
@@ -154,17 +156,16 @@ The app owns the connection, because it knows who is asking and where the map is
 2. Spots, areas and commands, with reports and errors
 3. `agentTools` and `runAgentTool`, with a check that the schemas and the code agree
 4. A field on the sample page where people can paste commands and see the result. It needs no AI and costs nothing.
-5. Preview: the app can show proposed changes on the map before they are saved
-6. Connect eve in pen-and-paper, as its own issue there
+5. Connect eve in pen-and-paper, as its own issue there
 
 **Tests** use fixed commands. A set of about 20 tasks in plain words, such as "put a village
 north of the lake", shows whether models understand the tools. Running it calls a paid model,
 so it only runs when the owner says so.
 
-## Decisions to confirm
+## Decided (owner, 2026-12-27)
 
-| Question | Suggestion |
-| --- | --- |
-| Are changes by an agent saved at once? | **No. The player sees them on the map first and accepts them.** With undo alone, others would see mistakes right away. |
-| May an agent change what people drew? | **Only if the player asks for it,** through `replace`, `move` or `remove`. |
-| Should the map show what an agent drew? | **Not at first.** The app can keep that in its own history. |
+- **Changes by an agent are saved at once,** like a drawing by hand. The package has no step
+  in which a player accepts them.
+- **How AI is connected is up to the integration.** The package returns the changes and a
+  report. An app that wants to ask the player first, limit what an agent may do, or show what
+  an agent drew can do so with the list of changes. The package doesn't require or prevent it.
