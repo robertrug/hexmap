@@ -1,0 +1,53 @@
+name: Publish the package
+
+# Push a tag such as v0.1.0 to publish the version in package.json.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  # The code isn't tested again: main only takes code that has passed, and the tag must be on main.
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    env:
+      NODE_AUTH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - id: version
+        name: The tag must match package.json and be on main
+        run: |
+          version=$(jq -r .version package.json)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then echo "::error::The tag is $GITHUB_REF_NAME, but package.json has $version."; exit 1; fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then echo "::error::This commit is not on main."; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # pnpm puts the token in when it runs. The file only has the name of the variable.
+      - run: echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> ~/.npmrc
+      - run: pnpm publish --no-git-checks
+      - name: The package must be private
+        run: test "$(gh api "users/$GITHUB_REPOSITORY_OWNER/packages/npm/hexmap" --jq .visibility)" = private
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Install it from GitHub Packages in a new Next.js app
+        run: pnpm test:package "$VERSION"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}

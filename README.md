@@ -6,7 +6,7 @@ A generic, editable [hex map](https://en.wikipedia.org/wiki/Hex_map) for React a
 
 **Try it:** [robertrug.github.io/hexmap](https://robertrug.github.io/hexmap/). The sample is public, this repository is private.
 
-**Status:** the map, all tools and the sample work. The package isn't published yet. See the [issues](https://github.com/robertrug/hexmap/issues).
+**Status:** the map, all tools and the sample work. Versions are published as a private package. See the [issues](https://github.com/robertrug/hexmap/issues).
 
 The first app to use it is [pen-and-paper](https://github.com/robertrug/pen-and-paper/issues/109).
 
@@ -22,9 +22,27 @@ The first app to use it is [pen-and-paper](https://github.com/robertrug/pen-and-
 
 The package knows nothing about campaigns, accounts or databases, and it makes no network requests.
 
+## Install
+
+The package is private and comes from GitHub Packages, so every install needs a token that can read it.
+
+1. Tell pnpm where to find the package. Add this line to `.npmrc` in your app:
+
+   ```ini
+   @robertrug:registry=https://npm.pkg.github.com
+   ```
+
+2. Create a [classic token](https://github.com/settings/tokens) with only the right `read:packages`. GitHub Packages doesn't take fine-grained tokens.
+3. Save it on your computer, outside the app: `pnpm config set //npm.pkg.github.com/:_authToken <token>`. Never commit it.
+4. `pnpm add @robertrug/hexmap`
+
+On Vercel, add an environment variable `NPM_RC` with both lines, the one from step 1 and `//npm.pkg.github.com/:_authToken=<token>`. Add it with the Vercel CLI, so that the line break stays. See [private dependencies on Vercel](https://vercel.com/kb/guide/using-private-dependencies-with-vercel).
+
 ## Interface
 
-Names can still change until the first version is published.
+Until version 1.0, names can still change. In that case the second number goes up.
+
+Use the component in a file with `"use client"`, because `onChange` and `texts` contain functions. `core` and `agent` also work on the server.
 
 ```tsx
 import {HexMap} from "@robertrug/hexmap";
@@ -89,10 +107,19 @@ A map is one JSON object. The package defines the format, and **the app decides 
 | `pnpm dev` | Open the sample at `http://localhost:3000` |
 | `pnpm lint`, `pnpm typecheck`, `pnpm test` | Check the code |
 | `PAGES_BASE_PATH=/hexmap pnpm build:demo`, then `pnpm test:browser` | Browser tests with the exported sample, in Chromium and WebKit |
+| `pnpm build` | Build the package into `dist/` |
+| `pnpm test:package` | Install the package in a new Next.js app outside the repository and build that app |
 
 GitHub Actions checks each version of the code once, in the pull request. After a merge, `main` only publishes the sample on GitHub Pages, unless the code hasn't passed yet. Changes to documentation run no tests and publish nothing. To run everything again, start the workflow by hand.
 
 Dependabot opens pull requests for updates every week.
+
+## Publish a version
+
+1. Change `version` in `package.json` in a pull request and merge it.
+2. Push a tag with the same number: `git tag v0.1.0 origin/main && git push origin v0.1.0`
+
+GitHub Actions then publishes the package, checks that it is private, and installs it in a new Next.js app.
 
 ## Rules
 

@@ -1,8 +1,12 @@
 {
   "name": "@robertrug/hexmap",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "A generic, editable hex map for React and Next.js",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robertrug/hexmap.git"
+  },
   "type": "module",
   "packageManager": "pnpm@12.31.0",
   "exports": {
@@ -11,11 +15,39 @@
     "./agent": "./src/agent/index.ts",
     "./styles.css": "./src/react/styles.css"
   },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted",
+    "exports": {
+      ".": {
+        "types": "./dist/react/index.d.ts",
+        "default": "./dist/react/index.js"
+      },
+      "./core": {
+        "types": "./dist/core/index.d.ts",
+        "default": "./dist/core/index.js"
+      },
+      "./agent": {
+        "types": "./dist/agent/index.d.ts",
+        "default": "./dist/agent/index.js"
+      },
+      "./styles.css": "./dist/react/styles.css"
+    }
+  },
   "scripts": {
     "dev": "pnpm --filter hexmap-demo dev",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/react/styles.css dist/react/",
     "build:demo": "pnpm --filter hexmap-demo build",
+    "prepack": "pnpm build",
     "test": "node --import tsx --test \"src/**/*.test.ts\" \"evals/**/*.test.ts\"",
     "test:browser": "playwright test",
+    "test:package": "node --import tsx tests/package/check.ts",
     "typecheck": "tsc --noEmit && pnpm --filter hexmap-demo typecheck",
     "lint": "oxlint -D correctness --deny-warnings src demo/app evals tests"
   },
