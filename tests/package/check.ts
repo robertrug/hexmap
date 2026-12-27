@@ -2,7 +2,7 @@
  * Installs the package in a new Next.js app outside this repository, like a real app does, and builds it.
  *
  *     pnpm test:package          packs the current code
- *     pnpm test:package 0.1.0    takes this version from GitHub Packages, which needs a token in ~/.npmrc
+ *     pnpm test:package 0.1.0    takes this version from npm
  */
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -27,8 +27,8 @@ try {
         name: "app", private: true, type: "module", packageManager: read("package.json").packageManager,
         dependencies: {...dependencies, "@robertrug/hexmap": version}, devDependencies,
     });
-    write("pnpm-workspace.yaml", "packages: []\n");
-    write(".npmrc", "@robertrug:registry=https://npm.pkg.github.com\n");
+    // pnpm can refuse versions that are only a few minutes old. This one is ours.
+    write("pnpm-workspace.yaml", "packages: []\nminimumReleaseAgeExclude: ['@robertrug/hexmap']\n");
     // Stricter than most apps: also checks the types that the package brings along.
     write("tsconfig.json", {
         compilerOptions: {
