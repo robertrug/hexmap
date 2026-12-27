@@ -18,9 +18,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      packages: write
-    env:
-      NODE_AUTH_TOKEN: ${{ github.token }}
+      # npm trusts this workflow, so there is no npm token. See docs/development.md.
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -38,16 +37,16 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
-          cache: pnpm
+          # What gets published never comes from a cache.
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
-      # pnpm puts the token in when it runs. The file only has the name of the variable.
-      - run: echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> ~/.npmrc
-      - run: pnpm publish --no-git-checks
-      - name: The package must be private
-        run: test "$(gh api "users/$GITHUB_REPOSITORY_OWNER/packages/npm/hexmap" --jq .visibility)" = private
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - name: Install it from GitHub Packages in a new Next.js app
-        run: pnpm test:package "$VERSION"
+      # pnpm fills in the entries from publishConfig, and npm knows how to publish without a token.
+      - run: pnpm pack --pack-destination "$RUNNER_TEMP"
+      - run: npm publish "$RUNNER_TEMP"/robertrug-hexmap-*.tgz
+      - name: Install it from npm in a new Next.js app
+        # npm can take a moment until everyone can download a new version.
+        run: |
+          for try in $(seq 20); do npm view "@robertrug/hexmap@$VERSION" version 2>/dev/null | grep -q . && break; sleep 5; done
+          pnpm test:package "$VERSION"
         env:
           VERSION: ${{ steps.version.outputs.version }}

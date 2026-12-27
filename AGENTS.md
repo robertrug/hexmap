@@ -3,7 +3,7 @@
 ## Goal
 
 This repository contains a generic, editable [hex map](https://en.wikipedia.org/wiki/Hex_map)
-as a private package, `@robertrug/hexmap`, for React and Next.js. Players create
+as the package `@robertrug/hexmap`, for React and Next.js. Players create
 maps of any region, draw them themselves, and track their journey on them.
 
 - **Everything on a map can be edited by the players, including the terrain:**
@@ -19,7 +19,7 @@ maps of any region, draw them themselves, and track their journey on them.
 **Status:** the map, all tools and a public [sample](https://robertrug.github.io/hexmap/) work.
 A version tag publishes the package. Open work is in the
 [issues](https://github.com/robertrug/hexmap/issues). Read the issue before starting. `README.md`
-describes the interface and the commands.
+describes the interface, and `docs/development.md` the commands and how to publish.
 
 ## What belongs here
 
@@ -47,7 +47,7 @@ databases. If a feature needs one of these, it belongs in the app.
 | Lint | oxlint |
 | Checks | GitHub Actions: once for each version of the code, in the pull request. `main` then publishes the sample. |
 | Building the package | Only TypeScript, no bundler (`tsconfig.build.json`) |
-| Publishing the package | GitHub Packages, as a private package, when a version tag is pushed |
+| Publishing the package | Public on npm, when a version tag is pushed. The repository stays private. |
 
 The sample uses the TypeScript sources directly. Other apps get the built files from `dist/`.
 `publishConfig` in `package.json` switches the entries, so a new entry belongs in both places.
@@ -64,7 +64,8 @@ The sample uses the TypeScript sources directly. Other apps get the built files 
 | `tests/package/` | Installs the package in a new Next.js app |
 | `tests/browser/` | Browser tests with the exported sample |
 
-**The sample is public.** Never put private content, real campaigns or secrets into `demo/`.
+**The sample and the package are public.** Never put private content, real campaigns or secrets
+into `demo/`, `src/` or `README.md`.
 
 ## Rules
 
