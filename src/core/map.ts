@@ -1,4 +1,4 @@
-import {type HexId, hexId, neighbors, parseHex} from "./geometry.ts";
+import {type HexId, hexId, hexLine, neighbors, parseHex} from "./geometry.ts";
 
 export const TERRAINS = ["plains", "forest", "hills", "mountains", "swamp", "desert", "lake", "sea"] as const;
 export const LOCATION_ICONS = ["city", "village", "castle", "ruin", "cave", "camp", "temple", "tower", "mine", "bridge", "harbor"] as const;
@@ -23,6 +23,12 @@ export type TravelerMarker = MarkerBase & {
     readonly journey: readonly HexId[];
 };
 export type Marker = LocationMarker | TravelerMarker;
+
+/** A traveler or location of the app that can be put on the map. */
+export type MarkerChoice = { readonly id: string; readonly label: string; readonly ref?: string } & (
+    | { readonly type: "player" | "group"; readonly color: string }
+    | { readonly type: "location"; readonly icon: LocationIcon }
+);
 
 export type HexMapData = {
     readonly version: 1;
@@ -65,6 +71,12 @@ export function allHexes({columns, rows}: Pick<HexMapData, "columns" | "rows">):
     return Array.from({length: columns * rows}, (_, index) => hexId(index % columns + 1, Math.floor(index / columns) + 1));
 }
 
+/** The straight line between two hexes of the map. Along an edge it stays inside. */
+export function pathOnMap(map: Pick<HexMapData, "columns" | "rows">, from: HexId, to: HexId): HexId[] {
+    const path = hexLine(from, to);
+    return path.every((hex) => isOnMap(map, hex)) ? path : hexLine(from, to, -1);
+}
+
 export const terrainAt = (map: HexMapData, hex: HexId): Terrain | null => Object.hasOwn(map.terrain, hex) ? map.terrain[hex]! : null;
 
 /** The same for both directions. */
@@ -104,7 +116,22 @@ function applyOne(map: HexMapData, change: Change): HexMapData {
 }
 
 /** Returns a new map and never changes the given one. Check changes from outside with `validateChanges` first. */
-export const applyChanges = (map: HexMapData, changes: readonly Change[]): HexMapData => changes.reduce(applyOne, map);
+export function applyChanges(map: HexMapData, changes: readonly Change[]): HexMapData {
+    let next = map;
+    // Copied only once, because one stroke or command can change thousands of hexes.
+    let terrain: Record<HexId, Terrain> | null = null;
+    for (const change of changes) {
+        if (change.type !== "terrain") {
+            next = applyOne(next, change);
+            continue;
+        }
+        if (terrainAt(terrain ? {...next, terrain} : next, change.hex) === change.terrain) continue;
+        terrain ??= {...map.terrain};
+        if (change.terrain) terrain[change.hex] = change.terrain;
+        else delete terrain[change.hex];
+    }
+    return terrain ? {...next, terrain} : next;
+}
 
 function invertOne(map: HexMapData, change: Change): Change | null {
     const marker = (id: string) => map.markers.find((other) => other.id === id);
@@ -137,20 +164,31 @@ function invertOne(map: HexMapData, change: Change): Change | null {
 /** The changes that take these ones back. Changes without an effect are left out. */
 export function invertChanges(map: HexMapData, changes: readonly Change[]): Change[] {
     const inverse: Change[] = [];
+    const terrain = new Map<HexId, Terrain | null>();
     let current = map;
     for (const change of changes) {
+        if (change.type === "terrain") {
+            const before = terrain.has(change.hex) ? terrain.get(change.hex)! : terrainAt(map, change.hex);
+            if (before === change.terrain) continue;
+            inverse.push({type: "terrain", hex: change.hex, terrain: before});
+            terrain.set(change.hex, change.terrain);
+            continue;
+        }
         const back = invertOne(current, change);
         if (!back) continue;
-        inverse.unshift(back);
+        inverse.push(back);
         current = applyOne(current, change);
     }
-    return inverse;
+    return inverse.reverse();
 }
 
 type Unknown = Record<string, unknown>;
 const isObject = (value: unknown): value is Unknown => typeof value === "object" && value !== null && !Array.isArray(value);
 const isOneOf = <T extends string>(values: readonly T[], value: unknown): value is T => values.includes(value as T);
 const isText = (value: unknown, max: number): value is string => typeof value === "string" && value.trim().length > 0 && value.length <= max;
+
+/** On one line and without invisible characters, because labels are also read by programs. */
+export const cleanLabel = (label: string) => label.replaceAll(/[\s\p{Cc}\u202a-\u202e\u2066-\u2069\ufeff]+/gu, " ").trim();
 
 class Invalid extends Error {}
 
@@ -167,9 +205,9 @@ function readId(value: unknown): string {
 
 function readMarker(map: HexMapData, value: unknown): Marker {
     if (!isObject(value)) throw new Invalid("The marker is missing.");
-    if (!isText(value.label, LIMITS.label)) throw new Invalid(`A marker needs a label with 1 to ${LIMITS.label} characters.`);
+    if (!isText(value.label, LIMITS.label) || !cleanLabel(value.label)) throw new Invalid(`A marker needs a label with 1 to ${LIMITS.label} characters.`);
     if (value.ref !== undefined && !isText(value.ref, LIMITS.ref)) throw new Invalid(`A ref needs 1 to ${LIMITS.ref} characters.`);
-    const base = {id: readId(value.id), hex: readHex(map, value.hex), label: value.label.trim(), ...(value.ref === undefined ? {} : {ref: value.ref})};
+    const base = {id: readId(value.id), hex: readHex(map, value.hex), label: cleanLabel(value.label), ...(value.ref === undefined ? {} : {ref: value.ref})};
     if (value.type === "location") {
         if (!isOneOf(LOCATION_ICONS, value.icon)) throw new Invalid(`Unknown icon. Use one of: ${LOCATION_ICONS.join(", ")}.`);
         return {...base, type: "location", icon: value.icon};

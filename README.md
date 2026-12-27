@@ -49,7 +49,7 @@ import {applyChanges, createMap, readMap, validateChanges} from "@robertrug/hexm
 - **Markers** have an ID, a hex, a type, a label, an icon or color, and an optional `ref`. The app uses `ref` to find its own location or character. The package never reads it.
 - **The app keeps the map.** It gets changes through `onChange`, applies them with `applyChanges` and saves them.
 - **The saved format has a version number**, so that older maps can still be opened after an update. `readMap` checks a saved map.
-- **AI agents** will edit the same map through their own entry with short commands. See the [plan](docs/agent-interface.md).
+- **AI agents** edit the same map with short commands through `@robertrug/hexmap/agent`. It provides the tools, and the app connects them to its AI. See [Interface for AI agents](docs/agent-interface.md).
 
 ## How a map is stored
 

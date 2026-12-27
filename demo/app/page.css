@@ -3,6 +3,22 @@
 
 body { display: grid; grid-template-rows: auto 1fr; height: 100dvh; margin: 0; font-size: 1.0625rem; background: var(--bar); }
 main { min-height: 0; }
+main.with-agent { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; }
+.agent { overflow: auto; padding: 0.75rem 1rem 1rem; background: var(--panel); color: var(--ink); border-left: 1px solid var(--line); }
+.agent header { display: flex; align-items: center; justify-content: space-between; }
+.agent h2 { margin: 0; font-size: 1.375rem; }
+.agent h3 { margin: 1rem 0 0.25rem; font-size: 1rem; }
+.agent p { margin: 0.25rem 0 0.75rem; }
+.agent label { display: block; margin-bottom: 0.25rem; }
+.agent textarea { box-sizing: border-box; width: 100%; padding: 0.625rem; border: 1px solid var(--line); border-radius: 0.25rem; background: transparent; color: inherit; font: 0.8125rem/1.5 ui-monospace, monospace; resize: vertical; }
+.agent pre { margin: 0; padding: 0.625rem; border-radius: 0.25rem; background: color-mix(in srgb, var(--ink) 8%, transparent); font: 0.8125rem/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.agent details { margin-top: 1rem; }
+.agent details pre { max-height: 24rem; margin-top: 0.5rem; overflow: auto; white-space: pre; }
+.agent summary { padding: 0.5rem 0; cursor: pointer; }
+.agent-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.agent button { min-height: 2.5rem; padding: 0 0.875rem; border: 1px solid var(--line); border-radius: 0.25rem; background: none; color: inherit; cursor: pointer; }
+.agent button:disabled { opacity: 0.45; cursor: default; }
+.agent button.mode { background: var(--ink); color: var(--panel); font-weight: 700; }
 button { font: inherit; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding: 0.625rem 1rem 0.75rem; color: var(--bar-text); }
@@ -15,6 +31,8 @@ button { font: inherit; }
 .top button:disabled { opacity: 0.45; cursor: default; }
 .top button.mode { border-color: var(--bar-text); background: var(--bar-text); color: #1c2c3a; font-weight: 700; }
 .top button.mode:hover { background: #ffffff; }
+.agent :focus-visible { outline: 3px solid #a3214a; outline-offset: 2px; }
+@media (prefers-color-scheme: dark) { .agent :focus-visible { outline-color: var(--focus); } }
 :is(.top, dialog) :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 dialog { width: min(26rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid var(--line); border-radius: 0.375rem; background: var(--panel); color: var(--ink); }
@@ -32,6 +50,11 @@ dialog p { margin: 0.375rem 0 1rem; }
     .top { padding: 0.5rem 0.75rem; }
     .top h1 { font-size: 1.5rem; }
     .top p { font-size: 0.9375rem; }
-    .top-actions { width: 100%; }
-    .top button { flex: 1; padding: 0 0.25rem; font-size: 0.9375rem; }
+    .top-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    main.with-agent { grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr); }
+    /* Both need the space, and commands don't need the tools. */
+    main.with-agent .hexmap { min-height: 0; }
+    main.with-agent .hexmap-toolbar { display: none; }
+    .agent { border-width: 1px 0 0; border-style: solid; }
+    .top button { padding: 0 0.25rem; font-size: 0.9375rem; }
 }

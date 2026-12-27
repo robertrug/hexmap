@@ -10,14 +10,14 @@ maps of any region, draw them themselves, and track their journey on them.
   plains, forest, hills, mountains, swamp, desert, lakes, seas, and rivers. They also
   add locations and move player icons.
 - **Easy to edit for people and for AI agents.** Both use the same changes and the same
-  checks. The interface for agents is planned in `docs/agent-interface.md`.
+  checks. The interface for agents is described in `docs/agent-interface.md`.
 - **A new map is blank.** There is no built-in region and no background picture.
 - **Nothing here belongs to one game or campaign.** The first app to use the package is
   [pen-and-paper](https://github.com/robertrug/pen-and-paper/issues/109), but the
   package must work without it.
 
 **Status:** the map, all tools and a public [sample](https://robertrug.github.io/hexmap/) work.
-The package isn't published yet, and the interface for AI agents isn't built. Open work is in the
+The package isn't published yet. Open work is in the
 [issues](https://github.com/robertrug/hexmap/issues). Read the issue before starting. `README.md`
 describes the interface and the commands.
 
@@ -56,17 +56,21 @@ apps is not chosen yet. Decide it in issue #1.
 | Folder | Content |
 | --- | --- |
 | `src/core/` | Hex calculations, map format, changes and their checks |
+| `src/agent/` | The tools for AI agents: reading the map as text, and commands |
 | `src/react/` | The component, its symbols, layers and styles |
 | `demo/` | The sample, which uses the package like a real app |
+| `evals/` | Tasks in plain words for trying the tools with an AI model |
 | `tests/browser/` | Browser tests with the exported sample |
 
 **The sample is public.** Never put private content, real campaigns or secrets into `demo/`.
 
 ## Rules
 
-- **Two entries.** `@robertrug/hexmap` is the React component and is marked with
+- **Three entries.** `@robertrug/hexmap` is the React component and is marked with
   `"use client"`. `@robertrug/hexmap/core` contains the map format, the hex calculations,
   and the changes. It must not import React or use browser APIs, because servers use it too.
+  The same is true for `@robertrug/hexmap/agent`, the tools for AI agents.
+- **Never call an AI model** in this repository without asking the owner. It costs money.
 - **Never trust input in `core`.** Servers use `validateChanges` to check requests.
 - **Changes name only what they touch,** never the whole map. This lets several players
   draw at the same time. Undo is a change too.

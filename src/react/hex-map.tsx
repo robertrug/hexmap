@@ -3,18 +3,13 @@
 import {type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {
     applyChanges, type Change, hexAt, hexCenter, hexId, type HexId, type HexMapData, hexLine, invertChanges, isOnMap, LIMITS,
-    LOCATION_ICONS, type LocationIcon, type Marker, neighbors, parseHex, type Point, riverId, type Terrain, terrainAt, TERRAINS, validateChanges,
+    LOCATION_ICONS, type LocationIcon, type Marker, type MarkerChoice, neighbors, parseHex, pathOnMap, type Point, riverId, type Terrain, terrainAt, TERRAINS, validateChanges,
 } from "../core/index.ts";
 import {LOCATION_SYMBOLS, ToolIcon} from "./icons.tsx";
 import {distinctInitials} from "./initials.ts";
 import {CoastLayer, HEX_PATH, JourneyLayer, MarkerLayer, NumberLayer, RiverLayer, TerrainLayer, TerrainSymbol, TravelerIcon} from "./layers.tsx";
 import type {HexMapTexts, Tool} from "./texts.ts";
 
-/** A traveler or location of the app that players can put on the map. */
-export type MarkerChoice = { readonly id: string; readonly label: string; readonly ref?: string } & (
-    | { readonly type: "player" | "group"; readonly color: string }
-    | { readonly type: "location"; readonly icon: LocationIcon }
-);
 type TravelerChoice = Extract<MarkerChoice, { color: string }>;
 type LocationChoice = Extract<MarkerChoice, { icon: LocationIcon }>;
 
@@ -323,7 +318,8 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
         }
         if (hex === current.last) return;
         // Fast movements skip hexes, so fill in the ones between.
-        for (const next of hexLine(current.last, hex).slice(1)) {
+        const inside = [current.last, hex].every((end) => isOnMap(mapNow.current, end));
+        for (const next of (inside ? pathOnMap(mapNow.current, current.last, hex) : hexLine(current.last, hex)).slice(1)) {
             useToolOn(next, current.last);
             current.last = next;
         }
@@ -368,7 +364,7 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
             event.preventDefault();
             if (activeTool === "select") return choose(cursor);
             if (activeTool === "river") {
-                if (riverStart) hexLine(riverStart, cursor).forEach((hex, index, line) => index && useToolOn(hex, line[index - 1]!));
+                if (riverStart) pathOnMap(map, riverStart, cursor).forEach((hex, index, line) => index && useToolOn(hex, line[index - 1]!));
                 setRiverStart(cursor);
             } else useToolOn(cursor, null);
             finishStroke();

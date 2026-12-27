@@ -259,6 +259,27 @@ test("one finger draws @phone", async ({page}, info) => {
     await expect(swamps).toHaveCount(before);
 });
 
+test("runs the commands of an agent, answers it, and takes them back @phone", async ({page}) => {
+    await button(page, "Agent commands").click();
+    const agent = page.getByRole("complementary", {name: "Agent commands"});
+    await agent.getByRole("button", {name: "Run commands"}).click();
+    await expect(agent.getByText("\"Broken Tower\" (ruin) is at 16,14.")).toBeVisible();
+    await expect(page.locator(".hexmap-label", {hasText: "Broken Tower"})).toHaveCount(1);
+    await expectStored(page, (map) => map?.markers.find(({id}) => id === "group")?.hex).toBe("16,14");
+    await agent.getByRole("button", {name: "Take back"}).click();
+    await expect(page.locator(".hexmap-label", {hasText: "Broken Tower"})).toHaveCount(0);
+    await agent.getByLabel("Commands").fill("[{\"do\": \"remove\", \"what\": \"Lakeholn\"}]");
+    await agent.getByRole("button", {name: "Run commands"}).click();
+    await expect(agent.getByText("Did you mean \"Lakeholm\" (14,10)?")).toBeVisible();
+    await agent.getByLabel("Commands").fill("[");
+    await agent.getByRole("button", {name: "Run commands"}).click();
+    await expect(agent.getByText("This is not valid JSON.")).toBeVisible();
+    await agent.getByText("What an agent reads").click();
+    await expect(agent.getByText("Legend: p plains")).toBeVisible();
+    expect((await new AxeBuilder({page}).analyze()).violations.map(({id, nodes}) => [id, nodes.map(({html}) => html)])).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test("two fingers zoom and never draw @phone", async ({page, browserName}, info) => {
     test.skip(browserName !== "chromium" || info.project.name !== "phone", "Needs a touch screen");
     await button(page, "Terrain").click();

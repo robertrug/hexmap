@@ -3,7 +3,8 @@
 import {type SubmitEvent, useEffect, useRef, useState} from "react";
 import {HexMap} from "@robertrug/hexmap";
 import {applyChanges, type Change, createMap, type HexMapData, LIMITS, readMap} from "@robertrug/hexmap/core";
-import {sampleMap, CHOICES} from "./sample-map";
+import {AgentPanel} from "./agent-panel";
+import {CHOICES, sampleMap} from "./sample-map";
 import {texts} from "./texts";
 
 const STORAGE_KEY = "hexmap-sample";
@@ -31,6 +32,7 @@ export function Sample() {
     const [{map, key}, setCurrent] = useState({map: sampleMap, key: 0});
     const [editing, setEditing] = useState(true);
     const [saved, setSaved] = useState(true);
+    const [showsCommands, setShowsCommands] = useState(false);
     const dialog = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -69,11 +71,13 @@ export function Sample() {
             <div className="top-actions">
                 <button onClick={() => dialog.current?.showModal()} type="button">New map</button>
                 <button disabled={map === sampleMap} onClick={() => open(sampleMap)} type="button">Restore sample</button>
+                <button aria-expanded={showsCommands} onClick={() => setShowsCommands(!showsCommands)} type="button">Agent commands</button>
                 <button className="mode" onClick={() => setEditing(!editing)} type="button">{editing ? "Stop editing" : "Edit map"}</button>
             </div>
         </header>
-        <main>
+        <main className={showsCommands ? "with-agent" : undefined}>
             <HexMap key={key} map={map} markerChoices={CHOICES} mode={editing ? "edit" : "view"} onChange={update} texts={texts}/>
+            {showsCommands ? <AgentPanel key={`agent-${key}`} map={map} onChange={update} onClose={() => setShowsCommands(false)}/> : null}
         </main>
         <dialog aria-labelledby="new-map" ref={dialog}>
             <form method="dialog" onSubmit={create}>
