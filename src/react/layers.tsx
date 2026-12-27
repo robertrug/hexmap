@@ -109,24 +109,17 @@ export const JourneyLayer = memo(function JourneyLayer({markers}: { readonly mar
     })}</g>;
 });
 
-/** Two letters: of the first two words, or the first two of the only word. */
-export function initials(label: string) {
-    const words = label.trim().split(/\s+/);
-    const letters = words.length > 1 ? words.slice(0, 2).map((word) => [...word][0]) : [...words[0]!].slice(0, 2);
-    return letters.join("");
-}
-
 function textOn(color: string) {
     const [r, g, b] = [1, 3, 5].map((start) => Number.parseInt(color.slice(start, start + 2), 16)) as [number, number, number];
     return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? "#14202b" : "#ffffff";
 }
 
-export function TravelerIcon({marker}: { readonly marker: Pick<TravelerMarker, "type" | "label" | "color"> }) {
+export function TravelerIcon({letters, marker}: { readonly letters: string | undefined; readonly marker: Pick<TravelerMarker, "type" | "color"> }) {
     return <>
         {marker.type === "group"
             ? <path className="hexmap-traveler" d="M0-.62L.56-.36V.1Q.5.46 0 .68Q-.5.46-.56.1V-.36Z" fill={marker.color}/>
             : <circle className="hexmap-traveler" fill={marker.color} r=".52"/>}
-        <text className="hexmap-initials" fill={textOn(marker.color)} y=".17">{initials(marker.label)}</text>
+        <text className="hexmap-initials" fill={textOn(marker.color)} y=".17">{letters}</text>
     </>;
 }
 
@@ -137,7 +130,7 @@ const SPOTS: Readonly<Record<number, readonly [number, number, number][]>> = {
     3: [[-0.38, -0.28, 0.62], [0.38, -0.28, 0.62], [0, 0.36, 0.62]],
 };
 
-export const MarkerLayer = memo(function MarkerLayer({markers}: { readonly markers: readonly Marker[] }) {
+export const MarkerLayer = memo(function MarkerLayer({letters, markers}: { readonly letters: ReadonlyMap<string, string>; readonly markers: readonly Marker[] }) {
     const byHex = new Map<HexId, Marker[]>();
     for (const marker of markers) byHex.set(marker.hex, [...byHex.get(marker.hex) ?? [], marker]);
     return <g>{[...byHex].map(([hex, here]) => {
@@ -151,7 +144,7 @@ export const MarkerLayer = memo(function MarkerLayer({markers}: { readonly marke
                 return <g key={marker.id} transform={`translate(${dx} ${dy}) scale(${scale})`}>
                     {marker.type === "location"
                         ? <><circle className="hexmap-location" r=".56"/><path className="hexmap-location-symbol" d={LOCATION_SYMBOLS[marker.icon]}/></>
-                        : <TravelerIcon marker={marker}/>}
+                        : <TravelerIcon letters={letters.get(marker.label)} marker={marker}/>}
                 </g>;
             })}
             {here.length > 3 ? <g transform="translate(0 .36) scale(.62)"><circle className="hexmap-location" r=".52"/><text className="hexmap-initials hexmap-more" y=".17">+{here.length - 2}</text></g> : null}
