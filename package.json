@@ -4,7 +4,7 @@
   "private": true,
   "description": "A generic, editable hex map for React and Next.js",
   "type": "module",
-  "packageManager": "pnpm@12.4.1",
+  "packageManager": "pnpm@12.31.0",
   "exports": {
     ".": "./src/react/index.ts",
     "./core": "./src/core/index.ts",
@@ -29,9 +29,9 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "oxlint": "^1.99.0",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tsx": "^4.23.16",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
