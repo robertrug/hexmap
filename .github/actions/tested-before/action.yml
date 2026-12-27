@@ -1,0 +1,34 @@
+name: Look for an earlier success
+description: Tells whether a job has already passed for exactly this code, not counting documentation
+inputs:
+  job:
+    description: Short name of the job
+    required: true
+outputs:
+  done:
+    description: "'true' if the job can skip its work"
+    value: ${{ steps.look.outputs.done }}
+  marker:
+    description: Name of the artifact to upload after a success
+    value: ${{ steps.look.outputs.marker }}
+runs:
+  using: composite
+  steps:
+    - id: look
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        JOB: ${{ inputs.job }}
+      run: |
+        code=$(git ls-tree -r HEAD | grep -vE $'\t(docs/|[^/]*\\.md$)' | sha256sum | cut -c1-40)
+        marker="passed-$JOB-$code"
+        echo "marker=$marker" >> "$GITHUB_OUTPUT"
+        echo "$GITHUB_SHA" > "$RUNNER_TEMP/passed.txt"
+        # A run started by hand always does all the work.
+        [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && exit 0
+        # Without a clear answer the job runs in full.
+        found=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$marker" --jq '[.artifacts[] | select(.expired | not)] | length') || found=0
+        if [ "$found" -gt 0 ]; then
+          echo "done=true" >> "$GITHUB_OUTPUT"
+          echo "This job has already passed for the same code, so it is not repeated." >> "$GITHUB_STEP_SUMMARY"
+        fi
