@@ -3,7 +3,7 @@
 import {type SubmitEvent, useEffect, useRef, useState} from "react";
 import {HexMap} from "@robertrug/hexmap";
 import {applyChanges, type Change, createMap, type HexMapData, LIMITS, readMap} from "@robertrug/hexmap/core";
-import {sampleMap, TRAVELERS} from "./sample-map";
+import {sampleMap, CHOICES} from "./sample-map";
 import {texts} from "./texts";
 
 const STORAGE_KEY = "hexmap-sample";
@@ -73,7 +73,7 @@ export function Sample() {
             </div>
         </header>
         <main>
-            <HexMap key={key} map={map} markerChoices={TRAVELERS} mode={editing ? "edit" : "view"} onChange={update} texts={texts}/>
+            <HexMap key={key} map={map} markerChoices={CHOICES} mode={editing ? "edit" : "view"} onChange={update} texts={texts}/>
         </main>
         <dialog aria-labelledby="new-map" ref={dialog}>
             <form method="dialog" onSubmit={create}>

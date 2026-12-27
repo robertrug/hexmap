@@ -82,7 +82,7 @@ test("adds a location, renames it and moves it", async ({page}) => {
     await openBlank(page);
     await button(page, "Location").click();
     await button(page, "Castle").click();
-    await page.getByLabel("Name").fill("Highkeep");
+    await page.getByLabel("Name", {exact: true}).fill("Highkeep");
     await clickHex(page, "5,5");
     await expect(page.locator(".hexmap-label")).toHaveText("Highkeep");
     const details = page.getByRole("region", {name: "Hex 5,5"});
@@ -92,6 +92,37 @@ test("adds a location, renames it and moves it", async ({page}) => {
     await details.getByRole("button", {name: "Move", exact: true}).click();
     await clickHex(page, "7,2");
     await expectStored(page, (map) => map?.markers.map(({hex, label}) => [hex, label])).toEqual([["7,2", "Lowkeep"]]);
+});
+
+test("puts a known location on the map, finds it by name and moves it", async ({page}) => {
+    await openBlank(page);
+    await button(page, "Location").click();
+    const known = page.getByRole("group", {name: "Known locations"});
+    await page.getByLabel("Search known locations").fill("DEEP");
+    await expect(known.getByRole("button")).toHaveText(["New location", "Deepmaw"]);
+    await known.getByRole("button", {name: "Deepmaw"}).click();
+    await clickHex(page, "3,3");
+    await expect(known.getByRole("button", {name: "Deepmaw"})).toContainText("3,3");
+    await clickHex(page, "6,4");
+    await expectStored(page, (map) => map?.markers).toEqual([{id: "deepmaw", type: "location", hex: "6,4", icon: "cave", label: "Deepmaw"}]);
+    await page.getByLabel("Search known locations").fill("nowhere");
+    await expect(page.getByText("No known location has this name.")).toBeVisible();
+});
+
+test("shows many markers on one hex as a number, and all of them in the details", async ({page}) => {
+    await openBlank(page);
+    await button(page, "Location").click();
+    await page.getByLabel("Name", {exact: true}).fill("The Very Long Name of a Forgotten Monastery in the Northern Mountains");
+    await clickHex(page, "5,5");
+    await button(page, "Travelers").click();
+    for (const name of ["The Lantern Company", "Aria Fenn", "Borin", "Selwyn Oke"]) {
+        await button(page, name).click();
+        await clickHex(page, "5,5");
+    }
+    await expect(page.locator(".hexmap-more")).toHaveText("+3");
+    await button(page, "Select").click();
+    await expect(page.getByRole("region", {name: "Hex 5,5"}).getByRole("heading", {level: 3})).toHaveCount(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test("tracks a journey by dragging and takes the last step back", async ({page}) => {

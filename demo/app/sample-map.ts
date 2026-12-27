@@ -32,11 +32,21 @@ const river = (...hexes: string[]): Change[] => path(...hexes).slice(1).map((to,
 const location = (id: string, hex: string, icon: LocationIcon, label: string): Change =>
     ({type: "marker", marker: {id, type: "location", hex, icon, label}});
 
-export const TRAVELERS: readonly MarkerChoice[] = [
-    {id: "group", type: "group", label: "The Lantern Company", color: "#a3214a"},
-    {id: "aria", type: "player", label: "Aria Fenn", color: "#5b3f9e"},
+const GROUP = {id: "group", type: "group", label: "The Lantern Company", color: "#a3214a"} as const;
+const ARIA = {id: "aria", type: "player", label: "Aria Fenn", color: "#5b3f9e"} as const;
+
+/** What an app would offer from its own data: travelers, and locations that are not on the map yet. */
+export const CHOICES: readonly MarkerChoice[] = [
+    GROUP,
+    ARIA,
     {id: "borin", type: "player", label: "Borin", color: "#8a4b12"},
     {id: "selwyn", type: "player", label: "Selwyn Oke", color: "#0f6a5b"},
+    {id: "ashford", type: "location", label: "Ashford", icon: "village"},
+    {id: "deepmaw", type: "location", label: "Deepmaw", icon: "cave"},
+    {id: "ferns-rest", type: "location", label: "Fern's Rest", icon: "camp"},
+    {id: "high-watch", type: "location", label: "High Watch", icon: "tower"},
+    {id: "stagford", type: "location", label: "Stagford", icon: "bridge"},
+    {id: "whitecliff", type: "location", label: "Whitecliff", icon: "castle"},
 ];
 
 function drawSample(): HexMapData {
@@ -57,9 +67,9 @@ function drawSample(): HexMapData {
         location("owlgate", "12,3", "camp", "Owl Camp"),
         location("saltspire", "27,14", "temple", "Saltspire"),
         location("crowstead", "10,16", "castle", "Crowstead"),
-        {type: "marker", marker: {...TRAVELERS[0]!, hex: journey[0]!, journey: []}},
+        {type: "marker", marker: {...GROUP, hex: journey[0]!, journey: []}},
         ...journey.slice(1).map((hex): Change => ({type: "move", id: "group", hex})),
-        {type: "marker", marker: {...TRAVELERS[1]!, hex: "23,12", journey: []}},
+        {type: "marker", marker: {...ARIA, hex: "23,12", journey: []}},
     ]);
 }
 

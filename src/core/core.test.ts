@@ -72,6 +72,15 @@ test("takes every kind of change back", () => {
     assert.deepEqual(invertChanges(map, [{type: "terrain", hex: "1,1", terrain: "sea"}]), []);
 });
 
+test("rivers can fork, and lose one part without the others", () => {
+    const fork: Change[] = [["2,2", "3,2"], ["3,2", "4,2"], ["3,2", "3,3"]].map(([from, to]) => ({type: "river", from: from!, to: to!, present: true}));
+    const map = applyChanges(createMap(5, 5), fork);
+    assert.equal(map.rivers.length, 3);
+    // In the other direction, and only once.
+    assert.equal(applyChanges(map, [{type: "river", from: "3,2", to: "2,2", present: true}]).rivers.length, 3);
+    assert.deepEqual(applyChanges(map, [{type: "river", from: "3,2", to: "2,2", present: false}]).rivers, ["3,2/4,2", "3,2/3,3"]);
+});
+
 test("undo keeps what someone else drew elsewhere", () => {
     const map = createMap(5, 5);
     const mine: Change[] = [{type: "terrain", hex: "1,1", terrain: "sea"}];

@@ -20,6 +20,11 @@ export type HexMapTexts = {
     readonly hexNumbers: string;
     readonly journeys: string;
     readonly name: string;
+    /** For the locations that the app offers. */
+    readonly offeredLocations: string;
+    readonly searchLocations: string;
+    readonly newLocation: string;
+    readonly noLocationFound: string;
     readonly hex: (hex: string) => string;
     readonly river: string;
     readonly close: string;

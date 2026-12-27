@@ -121,6 +121,10 @@
 .hexmap-help { margin: 0; color: var(--hexmap-quiet); font-size: 0.9375rem; text-wrap: pretty; }
 .hexmap-swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 0.125rem; margin: 0.625rem -0.375rem 0; }
 .hexmap-choices { grid-template-columns: 1fr; }
+.hexmap-locations { max-height: 12rem; overflow-y: auto; }
+.hexmap-locations .hexmap-tool-icon { margin: 0 0.2rem; }
+.hexmap-swatch span { overflow-wrap: anywhere; }
+.hexmap-at { margin-left: auto; opacity: 0.8; }
 .hexmap-swatch { display: flex; align-items: center; gap: 0.5rem; padding: 0.125rem 0.375rem; text-align: left; font-size: 0.9375rem !important; }
 .hexmap-swatch svg { width: 1.75rem; height: 1.85rem; flex: none; }
 /* Symbols keep their colors on the dark background of the chosen button. */
@@ -164,7 +168,8 @@
     .hexmap-options { padding: 0.375rem 0.75rem; }
     .hexmap-help { font-size: 0.875rem; }
     .hexmap-swatches { display: flex; overflow-x: auto; margin-top: 0.25rem; }
-    .hexmap-swatch { flex: none; }
+    .hexmap-swatch { flex: none; max-width: 14rem; }
+    .hexmap-locations { max-height: none; overflow-y: hidden; }
     .hexmap-field { grid-template-columns: auto 1fr; align-items: center; margin-top: 0.25rem; }
     .hexmap-history { border: 0; padding: 0 0.25rem 0.25rem; }
     .hexmap-side { top: 0.5rem; right: 0.5rem; width: auto; max-width: 15rem; }
