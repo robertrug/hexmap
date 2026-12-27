@@ -50,6 +50,36 @@ import {applyChanges, createMap, readMap, validateChanges} from "@robertrug/hexm
 - **The saved format has a version number**, so that older maps can still be opened after an update. `readMap` checks a saved map.
 - **AI agents** will edit the same map through their own entry with short commands. See the [plan](docs/agent-interface.md).
 
+## How a map is stored
+
+A map is one JSON object. The package defines the format, and **the app decides where to save it**, for example in a database.
+
+```json
+{
+  "version": 1,
+  "columns": 30,
+  "rows": 20,
+  "terrain": {"1,1": "sea", "6,1": "plains", "8,1": "forest"},
+  "rivers": ["13,9/14,9"],
+  "markers": [
+    {"id": "lakeholm", "type": "location", "hex": "14,10", "label": "Lakeholm", "icon": "city"},
+    {"id": "group", "type": "group", "hex": "21,10", "label": "The Lantern Company", "color": "#a3214a", "journey": ["18,11", "19,11", "20,10"]}
+  ]
+}
+```
+
+| Part | Content |
+| --- | --- |
+| Hexes | Named "column,row", the same as the hex numbers on the map. `1,1` is at the top left. |
+| `terrain` | One entry for each hex. Unexplored hexes are left out. |
+| `rivers` | Connections between two neighboring hexes |
+| `markers` | Locations and travelers in one list. Travelers also keep the hexes they came from in `journey`, oldest first. |
+
+### The sample
+
+- **The original** is written by hand in `demo/app/sample-map.ts`: terrain as a grid with one letter for each hex, such as `s` for sea and `f` for forest, and the locations as a list. The code turns both into the format above when the page loads.
+- **Changes by a visitor** are saved only in their browser. After the first change, the whole map is in `localStorage` under the key `hexmap-sample`. "Restore sample" deletes it. Nothing is sent to a server.
+
 ## Develop
 
 | Command | What it does |
