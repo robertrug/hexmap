@@ -14,6 +14,8 @@ The package draws the map and checks and applies changes. Your app keeps the map
 pnpm add @robertrug/hexmap
 ```
 
+The package is public on [npm](https://www.npmjs.com/package/@robertrug/hexmap), so no token is needed.
+
 It needs React 19 and has no other dependencies. The app doesn't need Tailwind. Colors come from CSS variables that start with `--hexmap-`.
 
 ## Interface
@@ -86,6 +88,20 @@ A map is one JSON object. The package defines the format, and **the app decides 
 | `terrain` | One entry for each hex. Unexplored hexes are left out. |
 | `rivers` | Connections between two neighboring hexes |
 | `markers` | Locations and travelers in one list. Travelers also keep the hexes they came from in `journey`, oldest first. |
+
+## Publish a new version
+
+For the maintainers of this package:
+
+1. Change `version` in `package.json` in a pull request and merge it.
+2. Push a tag with the same number, for example:
+
+   ```sh
+   git fetch origin
+   git tag v1.2.3 origin/main && git push origin v1.2.3
+   ```
+
+GitHub Actions then publishes the version on npm, without a stored token, and installs it in a new Next.js app as a test. A published version can't be changed later, only followed by a new one.
 
 ## Licence
 

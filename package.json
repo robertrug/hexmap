@@ -1,6 +1,6 @@
 {
   "name": "@robertrug/hexmap",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A generic, editable hex map for React and Next.js",
   "license": "UNLICENSED",
   "repository": {
