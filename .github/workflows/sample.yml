@@ -1,41 +1,73 @@
 name: Check and publish the sample
 
 on:
+  # Always reports a result, also for documentation, so that the check can be required.
   pull_request:
   push:
     branches: [main]
+    # The sample doesn't change, so there is nothing to check or publish.
+    paths-ignore: ["docs/**", "*.md"]
+  # Started by hand, everything runs again.
+  workflow_dispatch:
 
 permissions:
   contents: read
+  # Finds the markers of earlier successes.
+  actions: read
 
 concurrency:
   group: sample-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # GitHub bills every job as at least one full minute, so all checks share one.
+  # Code that has already passed, usually in the pull request, is not tested again.
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/tested-before
+        id: before
+        with:
+          job: check
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        if: steps.before.outputs.done != 'true' || github.ref == 'refs/heads/main'
         with:
           run_install: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.before.outputs.done != 'true' || github.ref == 'refs/heads/main'
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        if: steps.before.outputs.done != 'true' || github.ref == 'refs/heads/main'
       - run: pnpm lint
+        if: steps.before.outputs.done != 'true'
       - run: pnpm typecheck
+        if: steps.before.outputs.done != 'true'
       - run: pnpm test
+        if: steps.before.outputs.done != 'true'
+      # Also needed for publishing.
       - run: pnpm build:demo
+        if: steps.before.outputs.done != 'true' || github.ref == 'refs/heads/main'
         env:
           PAGES_BASE_PATH: /hexmap
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # The runner image already has the system libraries that Chromium needs.
+      - run: pnpm exec playwright install --only-shell chromium
+        if: steps.before.outputs.done != 'true'
       - run: pnpm test:browser
-      - if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.before.outputs.done != 'true'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.before.outputs.done != 'true'
+        continue-on-error: true
+        with:
+          name: ${{ steps.before.outputs.marker }}
+          path: ${{ runner.temp }}/passed.txt
+          retention-days: 30
+          overwrite: true
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main'
         with:
           path: demo/out
 

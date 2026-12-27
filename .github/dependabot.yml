@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Both package.json files need the same version, or hooks fail.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      # One pull request a week instead of one for each package. Major versions still come alone.
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
