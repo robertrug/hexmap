@@ -6,6 +6,7 @@ import {
     LOCATION_ICONS, type LocationIcon, type Marker, neighbors, parseHex, type Point, riverId, type Terrain, terrainAt, TERRAINS, validateChanges,
 } from "../core/index.ts";
 import {LOCATION_SYMBOLS, ToolIcon} from "./icons.tsx";
+import {distinctInitials} from "./initials.ts";
 import {CoastLayer, HEX_PATH, JourneyLayer, MarkerLayer, NumberLayer, RiverLayer, TerrainLayer, TerrainSymbol, TravelerIcon} from "./layers.tsx";
 import type {HexMapTexts, Tool} from "./texts.ts";
 
@@ -387,6 +388,9 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
         ...map.markers.filter((marker) => marker.hex === hex).map(({label}) => label),
     ].join(", ");
     const markers = useMemo(() => dragged ? map.markers.map((marker) => marker.id === dragged.id ? {...marker, hex: dragged.hex} : marker) : map.markers, [map.markers, dragged]);
+    // Offered travelers count too, so that letters don't change when someone else joins the map.
+    const names = [...travelers, ...map.markers.filter(({type}) => type !== "location")].map(({label}) => label);
+    const letters = useMemo(() => distinctInitials(names), [JSON.stringify(names)]);
     const wanted = search.trim().toLocaleLowerCase();
     const found = locations.filter(({label}) => label.toLocaleLowerCase().includes(wanted));
     const carriedMarker = map.markers.find(({id}) => id === carried);
@@ -412,7 +416,7 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
             {journeys ? <JourneyLayer markers={markers}/> : null}
             {chosen ? outline(chosen, "hexmap-selected") : null}
             {riverStart && activeTool === "river" ? outline(riverStart, "hexmap-selected") : null}
-            <MarkerLayer markers={markers}/>
+            <MarkerLayer letters={letters} markers={markers}/>
             {focused ? <path className="hexmap-cursor" d={HEX_PATH} transform={`translate(${cursorAt.x} ${cursorAt.y})`}/> : null}
         </svg>
         <p className="hexmap-hidden" id={helpId}>{texts.keyboardHelp}</p>
@@ -505,7 +509,7 @@ export function HexMap({map, mode, onChange, markerChoices = [], renderMarkerDet
                 </> : null}
                 {tool === "player" ? <div aria-label={texts.tools.player} className="hexmap-swatches hexmap-choices" role="group">
                     {travelers.map((choice) => <button aria-pressed={travelerId === choice.id} className="hexmap-swatch" key={choice.id} onClick={() => setTravelerId(choice.id)} type="button">
-                        <svg aria-hidden="true" viewBox="-.75 -.75 1.5 1.5"><TravelerIcon marker={choice}/></svg>
+                        <svg aria-hidden="true" viewBox="-.75 -.75 1.5 1.5"><TravelerIcon letters={letters.get(choice.label)} marker={choice}/></svg>
                         <span>{choice.label}</span></button>)}
                 </div> : null}
             </div>
