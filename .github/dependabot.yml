@@ -12,8 +12,7 @@ updates:
       minor-and-patch:
         update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
-    # The second folder is for our own action.
-    directories: ["/", "/.github/actions/*"]
+    directory: /
     schedule:
       interval: weekly
     groups:
