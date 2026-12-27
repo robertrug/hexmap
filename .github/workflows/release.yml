@@ -15,7 +15,7 @@ jobs:
   # The code isn't tested again: main only takes code that has passed, and the tag must be on main.
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
       # npm trusts this workflow, so there is no npm token. See docs/development.md.
@@ -42,11 +42,20 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # pnpm fills in the entries from publishConfig, and npm knows how to publish without a token.
       - run: pnpm pack --pack-destination "$RUNNER_TEMP"
-      - run: npm publish "$RUNNER_TEMP"/robertrug-hexmap-*.tgz
-      - name: Install it from npm in a new Next.js app
-        # npm can take a moment until everyone can download a new version.
+      - name: Publish, unless an earlier try of this run already did
         run: |
-          for try in $(seq 20); do npm view "@robertrug/hexmap@$VERSION" version 2>/dev/null | grep -q . && break; sleep 5; done
+          if npm view "@robertrug/hexmap@$VERSION" version 2>/dev/null | grep -q .; then echo "Already published."; exit 0; fi
+          npm publish "$RUNNER_TEMP"/robertrug-hexmap-*.tgz
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+      - name: Install it from npm in a new Next.js app
+        # npm can take several minutes until a new version and its file can be downloaded.
+        run: |
+          file="https://registry.npmjs.org/@robertrug/hexmap/-/hexmap-$VERSION.tgz"
+          for try in $(seq 60); do
+            if npm view "@robertrug/hexmap@$VERSION" version 2>/dev/null | grep -q . && curl -sfo /dev/null "$file"; then break; fi
+            sleep 15
+          done
           pnpm test:package "$VERSION"
         env:
           VERSION: ${{ steps.version.outputs.version }}
