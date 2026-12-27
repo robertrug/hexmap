@@ -17,7 +17,7 @@ maps of any region, draw them themselves, and track their journey on them.
   package must work without it.
 
 **Status:** the map, all tools and a public [sample](https://robertrug.github.io/hexmap/) work.
-The package isn't published yet. Open work is in the
+A version tag publishes the package. Open work is in the
 [issues](https://github.com/robertrug/hexmap/issues). Read the issue before starting. `README.md`
 describes the interface and the commands.
 
@@ -46,10 +46,11 @@ databases. If a feature needs one of these, it belongs in the app.
 | Tests | Node.js test runner with `tsx` for units, Playwright with axe for the browser, in Chromium and in WebKit for Safari and iPhones |
 | Lint | oxlint |
 | Checks | GitHub Actions: once for each version of the code, in the pull request. `main` then publishes the sample. |
-| Publishing the package | Planned: GitHub Packages, as a private package |
+| Building the package | Only TypeScript, no bundler (`tsconfig.build.json`) |
+| Publishing the package | GitHub Packages, as a private package, when a version tag is pushed |
 
-The sample uses the TypeScript sources directly. The tool that builds the package for other
-apps is not chosen yet. Decide it in issue #1.
+The sample uses the TypeScript sources directly. Other apps get the built files from `dist/`.
+`publishConfig` in `package.json` switches the entries, so a new entry belongs in both places.
 
 ## Where things are
 
@@ -60,6 +61,7 @@ apps is not chosen yet. Decide it in issue #1.
 | `src/react/` | The component, its symbols, layers and styles |
 | `demo/` | The sample, which uses the package like a real app |
 | `evals/` | Tasks in plain words for trying the tools with an AI model |
+| `tests/package/` | Installs the package in a new Next.js app |
 | `tests/browser/` | Browser tests with the exported sample |
 
 **The sample is public.** Never put private content, real campaigns or secrets into `demo/`.
