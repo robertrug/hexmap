@@ -1,6 +1,8 @@
 # hexmap
 
-An editable [hex map](https://en.wikipedia.org/wiki/Hex_map) for React and Next.js, written in TypeScript. Players draw terrain and rivers, add locations, and move their icons across the map to track a journey.
+A generic, editable [hex map](https://en.wikipedia.org/wiki/Hex_map) for React and Next.js, written in TypeScript. Players create their own maps of any region: they draw terrain and rivers, add locations, and move their icons across the map to track a journey.
+
+**Everything on the map can be edited by the players, including the terrain.** A new map is blank. There is no built-in region, no fixed background picture, and nothing that belongs to one game or campaign.
 
 **Status:** planned, no code yet. See the [issues](https://github.com/robertrug/hexmap/issues).
 
@@ -49,4 +51,4 @@ import {applyChanges, createMap, validateChanges} from "@robertrug/hexmap/core";
 
 - `react` and `react-dom` are peer dependencies. Every other runtime dependency needs a good reason.
 - Colors come from CSS variables, so that the map fits the app and works in dark mode. The app doesn't need Tailwind.
-- [daviddechaux/Kingmaker](https://github.com/daviddechaux/Kingmaker) is inspiration only. It has no licence, and its map and icons come from other authors. Don't copy code, icons or pictures.
+- [daviddechaux/Kingmaker](https://github.com/daviddechaux/Kingmaker) is inspiration only. It has no licence, and its map and icons come from other authors. Don't copy code, icons or pictures. Its terrain is one fixed picture, which is exactly what this package does differently.
