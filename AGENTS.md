@@ -45,7 +45,7 @@ databases. If a feature needs one of these, it belongs in the app.
 | Packages | pnpm |
 | Tests | Node.js test runner with `tsx` for units, Playwright with axe for the browser |
 | Lint | oxlint |
-| Checks | GitHub Actions, which also publish the sample after every push to `main` |
+| Checks | GitHub Actions: once for each version of the code, in the pull request. `main` then publishes the sample. |
 | Publishing the package | Planned: GitHub Packages, as a private package |
 
 The sample uses the TypeScript sources directly. The tool that builds the package for other

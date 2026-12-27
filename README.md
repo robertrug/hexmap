@@ -89,7 +89,9 @@ A map is one JSON object. The package defines the format, and **the app decides 
 | `pnpm lint`, `pnpm typecheck`, `pnpm test` | Check the code |
 | `PAGES_BASE_PATH=/hexmap pnpm build:demo`, then `pnpm test:browser` | Browser tests with the exported sample |
 
-Every push to `main` runs all checks and then publishes the sample on GitHub Pages.
+GitHub Actions checks each version of the code once, in the pull request. After a merge, `main` only publishes the sample on GitHub Pages, unless the code hasn't passed yet. Changes to documentation run no tests and publish nothing. To run everything again, start the workflow by hand.
+
+Dependabot opens pull requests for updates every week.
 
 ## Rules
 
