@@ -1,0 +1,37 @@
+:root { --bar: #1c2c3a; --bar-text: #f3f6f5; --bar-quiet: #bccbd1; --panel: #fbfcfc; --ink: #1c2c3a; --line: #526570; --focus: #ff9db6; }
+@media (prefers-color-scheme: dark) { :root { --bar: #0e1820; --panel: #1f2d37; --ink: #e4ecee; --line: #a6b7be; } }
+
+body { display: grid; grid-template-rows: auto 1fr; height: 100dvh; margin: 0; font-size: 1.0625rem; background: var(--bar); }
+main { min-height: 0; }
+button { font: inherit; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; padding: 0.625rem 1rem 0.75rem; color: var(--bar-text); }
+.top > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.25rem; }
+.top h1 { margin: 0; font-size: 2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.top p { margin: 0; color: var(--bar-quiet); }
+.top-actions { display: flex; gap: 0.5rem; }
+.top button { min-height: 2.5rem; padding: 0 0.875rem; border: 1px solid var(--bar-quiet); border-radius: 0.25rem; background: none; color: var(--bar-text); cursor: pointer; }
+.top button:hover:not(:disabled) { background: rgb(255 255 255 / 0.12); }
+.top button:disabled { opacity: 0.45; cursor: default; }
+.top button.mode { border-color: var(--bar-text); background: var(--bar-text); color: #1c2c3a; font-weight: 700; }
+.top button.mode:hover { background: #ffffff; }
+:is(.top, dialog) :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+dialog { width: min(26rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid var(--line); border-radius: 0.375rem; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgb(14 24 32 / 0.6); }
+dialog h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+dialog p { margin: 0.375rem 0 1rem; }
+.sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.sizes label { display: grid; gap: 0.25rem; }
+.sizes input { min-height: 2.75rem; min-width: 0; padding: 0 0.625rem; border: 1px solid var(--line); border-radius: 0.25rem; background: transparent; color: inherit; font: inherit; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
+.dialog-actions button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 0.25rem; background: none; color: inherit; cursor: pointer; }
+.dialog-actions .mode { background: var(--ink); color: var(--panel); font-weight: 700; }
+
+@media (max-width: 46rem) {
+    .top { padding: 0.5rem 0.75rem; }
+    .top h1 { font-size: 1.5rem; }
+    .top p { font-size: 0.9375rem; }
+    .top-actions { width: 100%; }
+    .top button { flex: 1; padding: 0 0.25rem; font-size: 0.9375rem; }
+}
