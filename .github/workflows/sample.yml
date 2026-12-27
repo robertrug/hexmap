@@ -53,8 +53,8 @@ jobs:
         if: steps.before.outputs.done != 'true' || github.ref == 'refs/heads/main'
         env:
           PAGES_BASE_PATH: /hexmap
-      # The runner image already has the system libraries that Chromium needs.
-      - run: pnpm exec playwright install --only-shell chromium
+      # WebKit needs system libraries that the runner image doesn't have.
+      - run: pnpm exec playwright install --with-deps --only-shell chromium webkit
         if: steps.before.outputs.done != 'true'
       - run: pnpm test:browser
         if: steps.before.outputs.done != 'true'

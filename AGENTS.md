@@ -43,7 +43,7 @@ databases. If a feature needs one of these, it belongs in the app.
 | Styles | Plain CSS with CSS variables. The app must not need Tailwind. |
 | Sample | Small Next.js app (App Router) in `demo/`, exported as static files to GitHub Pages |
 | Packages | pnpm |
-| Tests | Node.js test runner with `tsx` for units, Playwright with axe for the browser |
+| Tests | Node.js test runner with `tsx` for units, Playwright with axe for the browser, in Chromium and in WebKit for Safari and iPhones |
 | Lint | oxlint |
 | Checks | GitHub Actions: once for each version of the code, in the pull request. `main` then publishes the sample. |
 | Publishing the package | Planned: GitHub Packages, as a private package |
