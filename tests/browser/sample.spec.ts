@@ -140,6 +140,39 @@ test("tracks a journey by dragging and takes the last step back", async ({page})
     await expectStored(page, (map) => map?.markers[0]).toMatchObject({hex: "4,3", journey: ["2,2"]});
 });
 
+test("visits a hex twice, takes moves back, and removes a traveler with the journey", async ({page}) => {
+    await openBlank(page);
+    await button(page, "Travelers").click();
+    for (const hex of ["2,2", "3,2", "4,2", "3,2"]) await clickHex(page, hex);
+    const group = (map: HexMapData | null) => map?.markers[0];
+    await expectStored(page, group).toMatchObject({hex: "3,2", journey: ["2,2", "3,2", "4,2"]});
+    await button(page, "Undo").click();
+    await expectStored(page, group).toMatchObject({hex: "4,2", journey: ["2,2", "3,2"]});
+    await page.getByLabel("Journeys").uncheck();
+    await expect(page.locator(".hexmap-journey")).toHaveCount(0);
+    await page.getByLabel("Journeys").check();
+    await button(page, "Select").click();
+    await clickHex(page, "4,2");
+    await button(page, "Remove").click();
+    await expect(page.locator(".hexmap-journey")).toHaveCount(0);
+    await button(page, "Undo").click();
+    await expectStored(page, group).toMatchObject({hex: "4,2", journey: ["2,2", "3,2"]});
+});
+
+test("moves a traveler with the keyboard", async ({page}) => {
+    await openBlank(page, 5, 5);
+    await button(page, "Travelers").press("Enter");
+    await canvas(page).focus();
+    await page.keyboard.press("Enter");
+    await button(page, "Select").press("Enter");
+    await canvas(page).focus();
+    await page.keyboard.press("Enter");
+    await button(page, "Move").press("Enter");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    await expectStored(page, (map) => map?.markers[0]).toMatchObject({hex: "4,3", journey: ["3,3"]});
+});
+
 test("works with the keyboard alone", async ({page}) => {
     await openBlank(page, 5, 5);
     await button(page, "Terrain").press("Enter");
