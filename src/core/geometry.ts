@@ -71,14 +71,16 @@ export function distance(from: HexId, to: HexId): number {
     return (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
 }
 
-/** The hexes on the straight line between two hexes, including both. Each one is a neighbor of the next. */
-export function hexLine(from: HexId, to: HexId): HexId[] {
+/**
+ * The hexes on the straight line between two hexes, including both. Each one is a neighbor of the next.
+ * Where the line runs exactly between two hexes, `side` decides: 1 for the right one, -1 for the left one.
+ */
+export function hexLine(from: HexId, to: HexId, side: 1 | -1 = 1): HexId[] {
     const steps = distance(from, to);
     if (!steps) return [from];
     const [a, b] = [toAxial(position(from)), toAxial(position(to))];
-    // A tiny shift decides lines that run exactly between two hexes always in the same way.
     return Array.from({length: steps + 1}, (_, step) => round({
-        q: a.q + 1e-6 + ((b.q - a.q) * step) / steps,
-        r: a.r + 2e-6 + ((b.r - a.r) * step) / steps,
+        q: a.q + side * 1e-6 + ((b.q - a.q) * step) / steps,
+        r: a.r + 1e-7 + ((b.r - a.r) * step) / steps,
     }));
 }

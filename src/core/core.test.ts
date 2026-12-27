@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {
     allHexes, applyChanges, type Change, createMap, distance, HEX_CORNERS, hexAt, hexCenter, type HexMapData, hexLine,
-    invertChanges, LIMITS, neighbors, parseHex, readMap, riverId, terrainAt, validateChanges,
+    invertChanges, isOnMap, LIMITS, neighbors, parseHex, pathOnMap, readMap, riverId, terrainAt, validateChanges,
 } from "./index.ts";
 
 const aria = {id: "aria", type: "player", hex: "2,2", label: "Aria", color: "#a83246", journey: []} as const;
@@ -38,6 +38,23 @@ test("draws lines without gaps", () => {
         assert.equal(line.at(-1), to);
         line.slice(1).forEach((hex, index) => assert.equal(distance(line[index]!, hex), 1));
     }
+});
+
+test("stays on the map along every edge", () => {
+    for (const [columns, rows] of [[6, 7], [7, 6]] as const) {
+        const map = createMap(columns, rows);
+        const edge = allHexes(map).filter((hex) => /^1,|,1$/.test(hex) || hex.startsWith(`${columns},`) || hex.endsWith(`,${rows}`));
+        for (const from of edge) for (const to of edge) {
+            const path = pathOnMap(map, from, to);
+            assert.ok(path.every((hex) => isOnMap(map, hex)), `${from} to ${to}: ${path.join(" ")}`);
+            path.slice(1).forEach((hex, index) => assert.equal(distance(path[index]!, hex), 1));
+        }
+    }
+});
+
+test("keeps labels on one line", () => {
+    const result = validateChanges(createMap(5, 5), [{type: "marker", marker: {...mill, label: " Old\n\u202emill\t"}}]);
+    assert.deepEqual(result.ok && result.changes, [{type: "marker", marker: {...mill, label: "Old mill"}}]);
 });
 
 test("accepts only one way to write a hex", () => {

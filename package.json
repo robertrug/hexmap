@@ -8,15 +8,16 @@
   "exports": {
     ".": "./src/react/index.ts",
     "./core": "./src/core/index.ts",
+    "./agent": "./src/agent/index.ts",
     "./styles.css": "./src/react/styles.css"
   },
   "scripts": {
     "dev": "pnpm --filter hexmap-demo dev",
     "build:demo": "pnpm --filter hexmap-demo build",
-    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "test": "node --import tsx --test \"src/**/*.test.ts\" \"evals/**/*.test.ts\"",
     "test:browser": "playwright test",
     "typecheck": "tsc --noEmit && pnpm --filter hexmap-demo typecheck",
-    "lint": "oxlint -D correctness --deny-warnings src demo/app tests"
+    "lint": "oxlint -D correctness --deny-warnings src demo/app evals tests"
   },
   "peerDependencies": {
     "react": "^19.0.0",
