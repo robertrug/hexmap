@@ -189,7 +189,7 @@ test("restores the sample, and ignores a broken stored map", async ({page}) => {
     await expect(page.getByText("On this map (11)")).toBeVisible();
 });
 
-test("draws quickly on the largest map", async ({page}) => {
+test("draws quickly on the largest map", async ({page, browserName}) => {
     const map = createMap(LIMITS.columns, LIMITS.rows);
     await page.evaluate(([key, value]) => localStorage.setItem(key!, value!), [STORAGE_KEY, JSON.stringify({...map, terrain: Object.fromEntries(allHexes(map).map((hex) => [hex, "forest"]))})]);
     await page.reload();
@@ -197,6 +197,8 @@ test("draws quickly on the largest map", async ({page}) => {
     await button(page, "Terrain").click();
     await button(page, "Desert").click();
     const spots = await Promise.all(Array.from({length: 30}, (_, index) => spot(page, `${10 + index},20`)));
+    // About as fast as a phone.
+    if (browserName === "chromium") await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", {rate: 4});
     await page.mouse.move(spots[0]!.x, spots[0]!.y);
     await page.mouse.down();
     const start = Date.now();
@@ -206,6 +208,19 @@ test("draws quickly on the largest map", async ({page}) => {
     await page.mouse.up();
     test.info().annotations.push({type: "milliseconds per hex", description: perHex.toFixed(1)});
     expect(perHex).toBeLessThan(100);
+});
+
+test("one finger draws @phone", async ({page}, info) => {
+    test.skip(!info.project.use.hasTouch, "Needs a touch screen");
+    await button(page, "Terrain").click();
+    await button(page, "Swamp").click();
+    const swamps = page.locator(".hexmap-hex.hexmap-swamp");
+    const before = await swamps.count();
+    const {x, y} = await spot(page, "20,14");
+    await page.touchscreen.tap(x, y);
+    await expect(swamps).toHaveCount(before + 1);
+    await button(page, "Undo").click();
+    await expect(swamps).toHaveCount(before);
 });
 
 test("two fingers zoom and never draw @phone", async ({page, browserName}, info) => {
