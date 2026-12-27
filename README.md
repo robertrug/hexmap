@@ -98,7 +98,7 @@ For the maintainers of this package:
 
    ```sh
    git fetch origin
-   git tag v0.1.2 origin/main && git push origin v0.1.2
+   git tag v1.2.3 origin/main && git push origin v1.2.3
    ```
 
 GitHub Actions then publishes the version on npm, without a stored token, and installs it in a new Next.js app as a test. A published version can't be changed later, only followed by a new one.
