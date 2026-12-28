@@ -105,4 +105,12 @@ GitHub Actions then publishes the version on npm, without a stored token, and in
 
 ## Licence
 
-All rights reserved. The code can be read, but there is no permission to use it in other projects. All terrain symbols and icons are drawn for this package.
+[BSD 2-Clause](https://opensource.org/license/bsd-2-clause). You can use, change and share hexmap freely in any project, including commercial ones.
+
+If you pass it on, alone or as part of your project, include the text of the `LICENSE` file, for example in the documentation of your code. It names this project:
+
+```text
+Copyright (c) 2026 Robert G., hexmap (https://github.com/robertrug/hexmap)
+```
+
+Nothing has to be shown on your website or in your app. All terrain symbols and icons are drawn for this package and have the same licence.
