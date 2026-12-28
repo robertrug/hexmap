@@ -110,6 +110,7 @@ One call holds a list of commands. Either all of them work or none.
 | `fill` | Terrain in an `area`: a list of hexes, a circle, a rectangle, a path with a width, or the connected area around a hex. `terrain: null` makes it unexplored. |
 | `river`, `remove-river` | Along the hexes in `through`. The package fills in the ones between. |
 | `add` | A location. The name of one that the app offers adds that one. |
+| `change-icon` | What a location is, for example a castle instead of a ruin. It keeps its ID. |
 | `rename`, `move`, `remove` | A location or traveler. Moving a traveler with `move` corrects the position without a step in the journey. |
 | `travel` | The next steps of a journey. Travelers must be on the map or offered by the app. |
 | `undo-step` | Takes the last step of a journey back. |
@@ -185,13 +186,14 @@ return text;
 refused, and most requests took two calls: read the map, then edit it. Together they would have cost about
 $0.34 at list prices. One try each is only a first impression, and other models were not tried.
 
-Two solutions show what the interface should do better:
+Two solutions showed what the interface should do better. Both are fixed, and the model solved these
+two requests again on the same day, in one edit each:
 
-- **The icon of a location can't be changed.** For "Mirefort has been rebuilt and is now called
-  Newfort", the model removed the ruin and added a castle. The new one has another ID, so an app would
-  lose the link to its own location. The check of this request doesn't notice that yet.
-- **Long rivers are shortened in the text.** To remove the river from the lake to the western sea, the
-  model needed a second try, because the text shows only 8 of its 12 hexes.
+- **The icon of a location couldn't be changed.** For "Mirefort has been rebuilt and is now called
+  Newfort", the model removed the ruin and added a castle. The new one had another ID, so an app would
+  have lost the link to its own location. Now there is `change-icon`, and the check compares the ID.
+- **Long rivers were shortened in the text.** Removing the river from the lake to the western sea took
+  a second try, because the text showed only 8 of its 12 hexes. Now it shows up to 40.
 
 ## Decided (owner, 2026-12-27)
 

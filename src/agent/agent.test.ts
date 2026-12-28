@@ -92,6 +92,23 @@ test("moving a traveler is not a step, and a step can be taken back", () => {
     assert.deepEqual(done([{do: "remove", what: "Aria"}]).map.markers, [map.markers[0]]);
 });
 
+test("changes the icon of a location and keeps the rest", () => {
+    const {map: result, report} = done([{do: "change-icon", what: "high keep", icon: "ruin"}, {do: "rename", what: "High Keep", name: "Fallen Keep"}]);
+    assert.deepEqual(result.markers[0], {...map.markers[0], icon: "ruin", label: "Fallen Keep"});
+    assert.match(report, /"High Keep" is now shown as ruin/);
+    assert.deepEqual(done([{do: "change-icon", what: "High Keep", icon: "castle"}]).changes, []);
+    assert.match(refused([{do: "change-icon", what: "Aria", icon: "ruin"}]), /is a traveler/);
+});
+
+test("lists every hex of a winding river, so that it can be removed in one go", () => {
+    const through = ["2,2", "6,2", "6,6", "10,6", "10,9"];
+    const {map: result} = done([{do: "river", through}]);
+    const line = describeMap(result).split("\n").find((one) => one.includes("connections:"))!;
+    const hexes = line.match(/\d+,\d+/g)!;
+    assert.equal(hexes.length, result.rivers.length + 1);
+    assert.deepEqual(done([{do: "remove-river", through: hexes}], result).map.rivers, []);
+});
+
 test("goes in every direction and names it the same way", () => {
     for (const from of ["20,20", "20,21"]) for (const direction of DIRECTIONS) for (const steps of [2, 6]) {
         const to = go(from, direction, steps);

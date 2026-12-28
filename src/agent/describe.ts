@@ -50,8 +50,8 @@ export function surroundings(map: HexMapData, hex: HexId): string {
     ].join(", ");
 }
 
-/** Some hexes of a long path, always with both ends. */
-function waypoints(path: readonly HexId[], max = 8): string {
+/** Every hex, so that an agent can follow or remove a river. Only very long paths are shortened, always with both ends. */
+function waypoints(path: readonly HexId[], max = 40): string {
     if (path.length <= max) return path.join(" ");
     return Array.from({length: max}, (_, index) => path[Math.round((index * (path.length - 1)) / (max - 1))]!).join(" ... ");
 }

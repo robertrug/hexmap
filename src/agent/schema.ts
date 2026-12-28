@@ -32,6 +32,7 @@ export type Command =
     | { readonly do: "river" | "remove-river"; readonly through: readonly Spot[] }
     | { readonly do: "add"; readonly name: string; readonly icon: typeof LOCATION_ICONS[number]; readonly at: Spot }
     | { readonly do: "rename"; readonly what: string; readonly name: string }
+    | { readonly do: "change-icon"; readonly what: string; readonly icon: typeof LOCATION_ICONS[number] }
     | { readonly do: "move"; readonly what: string; readonly to: Spot }
     | { readonly do: "remove"; readonly what: string }
     | { readonly do: "travel"; readonly who: string; readonly through: readonly Spot[] }
@@ -82,6 +83,7 @@ export const editSchema = object({
                 command("remove-river", "Remove a part of a river", {through: spots(2, "Along the river. It goes straight from one to the next.")}),
                 command("add", "Add a location. Use the name of a known location to add that one.", {name: name("Not used on the map yet"), icon: {type: "string", enum: LOCATION_ICONS}, at: spot}),
                 command("rename", "Rename a location or traveler", {what: name("Its name now"), name: name("Its new name")}),
+                command("change-icon", "Change what a location is, for example from a ruin to a castle. Don't remove it and add it again.", {what: name("Its name"), icon: {type: "string", enum: LOCATION_ICONS}}),
                 command("move", "Correct the position of a location or traveler. This is not a step of a journey.", {what: name("Its name"), to: spot}),
                 command("remove", "Remove a location, or a traveler with the journey", {what: name("Its name")}),
                 command("travel", "The next steps of a journey. Travelers who are not on the map yet start at the first spot.", {who: name("The name of a traveler"), through: spots(1, "Where they go, in order")}),
