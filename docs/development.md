@@ -1,8 +1,8 @@
 # Development
 
-For work on the package itself. How to use it is in the [README](../README.md), which is also public on npm. **Don't put anything private into the README.**
+For work on the package itself. How to use it is in the [README](../README.md), which is also public on npm. **Don't put anything private into this repository, its issues or its pull requests.**
 
-The package and the [sample](https://robertrug.github.io/hexmap/) are public, this repository is private. The first app to use the package is [pen-and-paper](https://github.com/robertrug/pen-and-paper/issues/109).
+This repository, the package and the [sample](https://robertrug.github.io/hexmap/) are public, under the BSD 2-Clause licence. The first app to use the package is [pen-and-paper](https://github.com/robertrug/pen-and-paper/issues/109).
 
 ## What belongs here
 

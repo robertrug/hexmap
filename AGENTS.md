@@ -47,7 +47,7 @@ databases. If a feature needs one of these, it belongs in the app.
 | Lint | oxlint |
 | Checks | GitHub Actions: once for each version of the code, in the pull request. `main` then publishes the sample. |
 | Building the package | Only TypeScript, no bundler (`tsconfig.build.json`) |
-| Publishing the package | Public on npm, when a version tag is pushed. The repository stays private. |
+| Publishing the package | Public on npm, when a version tag is pushed. The repository is public too, under the BSD 2-Clause licence. |
 
 The sample uses the TypeScript sources directly. Other apps get the built files from `dist/`.
 `publishConfig` in `package.json` switches the entries, so a new entry belongs in both places.
@@ -64,8 +64,8 @@ The sample uses the TypeScript sources directly. Other apps get the built files 
 | `tests/package/` | Installs the package in a new Next.js app |
 | `tests/browser/` | Browser tests with the exported sample |
 
-**The sample and the package are public.** Never put private content, real campaigns or secrets
-into `demo/`, `src/` or `README.md`.
+**Everything here is public:** the repository with its issues and pull requests, the sample and
+the package. Never put private content, real campaigns or secrets into any of them.
 
 ## Rules
 
