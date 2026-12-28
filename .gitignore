@@ -2,6 +2,7 @@ node_modules/
 .next/
 out/
 dist/
+evals/results/
 test-results/
 playwright-report/
 *.tsbuildinfo
