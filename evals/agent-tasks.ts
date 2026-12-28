@@ -83,8 +83,8 @@ export const agentTasks: readonly AgentTask[] = [
     },
     {
         ask: "Mirefort has been rebuilt and is now called Newfort.",
-        check: (map, before) => !marker(map, "Mirefort") && at(map, "Newfort") === at(before, "Mirefort"),
-        solution: [{do: "rename", what: "Mirefort", name: "Newfort"}],
+        check: (map, before) => at(map, "Newfort") === at(before, "Mirefort") && marker(map, "Newfort")?.id === marker(before, "Mirefort")?.id,
+        solution: [{do: "rename", what: "Mirefort", name: "Newfort"}, {do: "change-icon", what: "Newfort", icon: "castle"}],
     },
     {
         ask: "Owl Camp was only a rumor. Take it off the map.",

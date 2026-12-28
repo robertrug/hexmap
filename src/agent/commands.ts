@@ -126,6 +126,12 @@ function run(map: HexMapData, command: Command, {choices = [], newId = () => cry
             freeName(map, name, marker);
             return {changes: [{type: "marker", marker: {...marker, label: name}}], report: `${quote(marker.label)} is now called ${quote(name)}.`};
         }
+        case "change-icon": {
+            const marker = findMarker(map, command.what);
+            if (marker.type !== "location") throw new Problem(`${quote(marker.label)} is a traveler. Only locations have an icon.`);
+            const changes: Change[] = marker.icon === command.icon ? [] : [{type: "marker", marker: {...marker, icon: command.icon}}];
+            return {changes, report: `${quote(marker.label)} is now shown as ${command.icon}.`};
+        }
         case "move": {
             const marker = findMarker(map, command.what);
             const hex = findHex(map, command.to);
