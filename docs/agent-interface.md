@@ -175,8 +175,23 @@ return text;
 - `src/agent/agent.test.ts` tests every command, the answers, and names that look like instructions.
 - `evals/agent-tasks.ts` has 20 requests in plain words, such as "The lake has dried up. It is all
   swamp now." Each has a check for the result and one solution, which the tests run.
-- **Not tried yet: whether real models solve these tasks.** That calls a paid model, so it only
-  happens when the owner says so.
+- `evals/run.ts` lets a real Claude model try these requests: `pnpm eval:agent`. It uses the login of
+  Claude Code and counts towards the limits of that plan, so **only run it when the owner says so**.
+  It never runs in GitHub Actions, and it refuses to start without a subscription login.
+
+### Results with a real model
+
+**2026-12-28, Claude Sonnet 5.6, each request once: 20 of 20 passed their check.** No command was
+refused, and most requests took two calls: read the map, then edit it. Together they would have cost about
+$0.34 at list prices. One try each is only a first impression, and other models were not tried.
+
+Two solutions show what the interface should do better:
+
+- **The icon of a location can't be changed.** For "Mirefort has been rebuilt and is now called
+  Newfort", the model removed the ruin and added a castle. The new one has another ID, so an app would
+  lose the link to its own location. The check of this request doesn't notice that yet.
+- **Long rivers are shortened in the text.** To remove the river from the lake to the western sea, the
+  model needed a second try, because the text shows only 8 of its 12 hexes.
 
 ## Decided (owner, 2026-12-27)
 

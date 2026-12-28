@@ -25,6 +25,7 @@ The package knows nothing about campaigns, accounts or databases, and it makes n
 | `pnpm lint`, `pnpm typecheck`, `pnpm test` | Check the code |
 | `PAGES_BASE_PATH=/hexmap pnpm build:demo`, then `pnpm test:browser` | Browser tests with the exported sample, in Chromium and WebKit |
 | `pnpm build` | Build the package into `dist/` |
+| `pnpm eval:agent` | Let a Claude model try the tools for agents. **Only when the owner says so**, see [Interface for AI agents](agent-interface.md#tests). |
 | `pnpm test:package` | Install the package in a new Next.js app outside the repository and build that app |
 
 GitHub Actions checks each version of the code once, in the pull request. After a merge, `main` only publishes the sample on GitHub Pages, unless the code hasn't passed yet. Changes to documentation run no tests and publish nothing. To run everything again, start the workflow by hand.

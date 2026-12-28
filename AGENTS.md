@@ -73,7 +73,8 @@ into `demo/`, `src/` or `README.md`.
   `"use client"`. `@robertrug/hexmap/core` contains the map format, the hex calculations,
   and the changes. It must not import React or use browser APIs, because servers use it too.
   The same is true for `@robertrug/hexmap/agent`, the tools for AI agents.
-- **Never call an AI model** in this repository without asking the owner. It costs money.
+- **Never call an AI model** in this repository without asking the owner, also not with
+  `pnpm eval:agent`. It uses up the limits of their plan or costs money.
 - **Never trust input in `core`.** Servers use `validateChanges` to check requests.
 - **Changes name only what they touch,** never the whole map. This lets several players
   draw at the same time. Undo is a change too.

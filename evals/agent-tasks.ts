@@ -6,7 +6,7 @@ import {directionTo} from "../src/agent/places.ts";
 /**
  * Things a player could ask for, all on the map of the sample. `check` accepts every good answer.
  * `solution` is only one of them and proves that the task can be done.
- * Trying them with a real model costs money, so nothing here calls one.
+ * `run.ts` lets a real model try them, but only when the owner says so.
  */
 export type AgentTask = { readonly ask: string; readonly check: (after: HexMapData, before: HexMapData) => boolean; readonly solution: readonly Command[] };
 

@@ -48,6 +48,7 @@
     "test": "node --import tsx --test \"src/**/*.test.ts\" \"evals/**/*.test.ts\"",
     "test:browser": "playwright test",
     "test:package": "node --import tsx tests/package/check.ts",
+    "eval:agent": "node --import tsx evals/run.ts",
     "typecheck": "tsc --noEmit && pnpm --filter hexmap-demo typecheck",
     "lint": "oxlint -D correctness --deny-warnings src demo/app evals tests"
   },
